@@ -58,266 +58,102 @@
 
   
 <script>
-  const archivo = "https://raw.githubusercontent.com/biodiversidadinfinity/catalogo-especies/main/Reptiles%20kon%20enlases.txt";
-const archivoVulgares = "https://raw.githubusercontent.com/biodiversidadinfinity/catalogo-especies/main/reptiles-vulgares.html";
-  const archivoAnfibios = "anfibios.html";
-  const lista = document.getElementById("lista");
-  const listaVulgares = document.getElementById("listaVulgares");
-  const listaAnfibios = document.getElementById("listaAnfibios");
-  const listaAnfibiosVulgares = document.getElementById("listaAnfibiosVulgares");
+  // Cada archivo tiene un párrafo por especie: Nombre vulgar (enlace con el nombre científico)
+  const grupos = [
+    { archivo: "reptiles-vulgares.html", nombre: "reptiles",
+      cientificos: "lista", vulgares: "listaVulgares", especies: [] },
+    { archivo: "anfibios.html", nombre: "anfibios",
+      cientificos: "listaAnfibios", vulgares: "listaAnfibiosVulgares", especies: [] }
+  ];
   const estado = document.getElementById("estado");
   const busqueda = document.getElementById("busqueda");
 
-  let especies = [];
-let especiesVulgares = [];
-  let anfibios = [];
-  fetch(archivo)
-    .then(respuesta => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo abrir el archivo.");
-      }
-      return respuesta.arrayBuffer();
-    })
-    // Word guardó este archivo en windows-1252, no en UTF-8.
-    .then(datos => new TextDecoder("windows-1252").decode(datos))
-    .then(texto => {
-      const documento = new DOMParser().parseFromString(
-        texto, "text/html"
-      );
+  function leerEspecies(texto) {
+    const documento = new DOMParser().parseFromString(texto, "text/html");
+    const especies = [];
 
-      const enlaces = documento.querySelectorAll("a[href]");
-      const vistos = new Set();
+    documento.querySelectorAll("p").forEach(parrafo => {
+      const enlace = parrafo.querySelector("a[href]");
+      if (!enlace) return;
 
-      enlaces.forEach(enlace => {
-        const cientifico = enlace.textContent
-          .trim().replace(/\s+/g, " ")
-          // A veces el paréntesis de cierre quedó dentro del enlace.
-          .replace(/^([^(]*)\)$/, "$1");
-        const url = enlace.href;
-        const parrafo = enlace.closest("p");
+      const cientifico = enlace.textContent.trim();
+      const completo = parrafo.textContent.trim();
 
-        if (!cientifico || !parrafo || vistos.has(url)) return;
-
-        if (!/^https?:$/.test(new URL(url).protocol)) return;
-
-        vistos.add(url);
-
-        const textoCompleto = parrafo.textContent
-          .replace(/\u00a0/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
-
-        const vulgar = textoCompleto
-          .replace(cientifico, "")
-          .replace(/[()[\]]/g, "")
-          .trim();
-
-        especies.push({
-          cientifico,
-          vulgar: vulgar || "Sin datos",
-          url
-        });
+      especies.push({
+        cientifico,
+        // Algunas especies no tienen nombre vulgar.
+        vulgar: completo === cientifico
+          ? "" : completo.replace("(" + cientifico + ")", "").trim(),
+        url: enlace.href
       });
-
-      mostrarEspecies();
-    })
-    .catch(error => {
-      estado.textContent =
-        "No se pudieron cargar las especies. Revisaremos el archivo.";
-      console.error(error);
     });
+    return especies;
+  }
 
-    fetch(archivoVulgares)
-    .then(respuesta => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo abrir la lista de nombres vulgares.");
-      }
-    return respuesta.arrayBuffer();
-    })
-      .then(datos => new TextDecoder("utf-8").decode(datos))
-    .then(texto => {
-      const documentoVulgares = new DOMParser().parseFromString(
-        texto, "text/html"
-      );
-
-       
-
-     documentoVulgares.querySelectorAll("p").forEach(parrafo => {
-  parrafo.querySelectorAll("a[href]").forEach(enlace => {
-    const cientifico = enlace.textContent
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!cientifico) return;
-
-    // Toma el nombre vulgar que precede al enlace. Está dentro de <b>.
-    const vulgar = parrafo.textContent
-      .slice(0, parrafo.textContent.lastIndexOf(enlace.textContent))
-      .replace(/[()[\]]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!vulgar) return;
-
-    especiesVulgares.push({
-      vulgar,
-      cientifico,
-      url: enlace.href
-    });
-  });
-});
-      mostrarVulgares();
-
-
-    })
-  
-    .catch(error => {
-      console.error(error);
-    });
-
-  fetch(archivoAnfibios)
-    .then(respuesta => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo abrir la lista de anfibios.");
-      }
-      return respuesta.text();
-    })
-    .then(texto => {
-      const documento = new DOMParser().parseFromString(texto, "text/html");
-
-      documento.querySelectorAll("p").forEach(parrafo => {
-        const enlace = parrafo.querySelector("a[href]");
-        if (!enlace) return;
-
-        const cientifico = enlace.textContent.trim();
-        const vulgar = parrafo.textContent
-          .replace("(" + cientifico + ")", "")
-          .trim();
-
-        anfibios.push({
-          cientifico,
-          // Algunas especies no tienen nombre vulgar.
-          vulgar: vulgar === cientifico ? "" : vulgar,
-          url: enlace.href
-        });
-      });
-
-      mostrarAnfibios();
-    })
-    .catch(error => {
-      console.error(error);
-    });
-
-  function crearEnlace(especie, texto) {
+  function crearEnlace(especie) {
     const enlace = document.createElement("a");
     enlace.href = especie.url;
-    enlace.textContent = texto;
+    enlace.textContent = especie.cientifico;
     enlace.target = "_blank";
     enlace.rel = "noopener noreferrer";
     return enlace;
   }
 
-  function mostrarEspecies() {
+  function mostrar() {
     const termino = busqueda.value.toLowerCase().trim();
+    const totales = [];
 
-    const resultados = especies.filter(especie =>
-      especie.cientifico.toLowerCase().includes(termino) ||
-      especie.vulgar.toLowerCase().includes(termino)
-    );
-
-    lista.replaceChildren();
-
-    [...resultados]
-      .sort((a, b) =>
-        a.cientifico.localeCompare(b.cientifico)
-      )
-      .forEach(especie => {
-        const item = document.createElement("li");
-        item.append(
-          document.createTextNode(especie.vulgar + " ("),
-          crearEnlace(especie, especie.cientifico),
-          document.createTextNode(")")
-        );
-        lista.appendChild(item);
-      });
-
- 
-
-    mostrarTotal();
-  }
-function mostrarVulgares() {
-  const termino = busqueda.value.toLowerCase().trim();
-
-  const resultados = especiesVulgares.filter(especie =>
-    especie.vulgar.toLowerCase().includes(termino) ||
-    especie.cientifico.toLowerCase().includes(termino)
-  );
-
-  listaVulgares.replaceChildren();
-
-  resultados
-    .sort((a, b) => a.vulgar.localeCompare(b.vulgar))
-    .forEach(especie => {
-      const item = document.createElement("li");
-
-      item.append(
-        document.createTextNode(especie.vulgar + " ("),
-        crearEnlace(especie, especie.cientifico),
-        document.createTextNode(")")
+    grupos.forEach(grupo => {
+      const cientificos = document.getElementById(grupo.cientificos);
+      const vulgares = document.getElementById(grupo.vulgares);
+      const resultados = grupo.especies.filter(especie =>
+        especie.cientifico.toLowerCase().includes(termino) ||
+        especie.vulgar.toLowerCase().includes(termino)
       );
 
-      listaVulgares.appendChild(item);
+      cientificos.replaceChildren();
+      vulgares.replaceChildren();
+
+      // Lista por nombre científico: solo el nombre científico.
+      [...resultados]
+        .sort((a, b) => a.cientifico.localeCompare(b.cientifico))
+        .forEach(especie => {
+          const item = document.createElement("li");
+          item.append(crearEnlace(especie));
+          cientificos.append(item);
+        });
+
+      resultados
+        .filter(especie => especie.vulgar)
+        .sort((a, b) => a.vulgar.localeCompare(b.vulgar))
+        .forEach(especie => {
+          const item = document.createElement("li");
+          item.append(especie.vulgar + " (", crearEnlace(especie), ")");
+          vulgares.append(item);
+        });
+
+      totales.push(resultados.length + " " + grupo.nombre);
     });
-}
 
-  function buscarAnfibios() {
-    const termino = busqueda.value.toLowerCase().trim();
-
-    return anfibios.filter(especie =>
-      especie.cientifico.toLowerCase().includes(termino) ||
-      especie.vulgar.toLowerCase().includes(termino)
-    );
+    estado.textContent = "Publicaciones encontradas: " + totales.join(" y ");
   }
 
-  function agregarAnfibio(destino, especie) {
-    const item = document.createElement("li");
-    const enlace = crearEnlace(especie, especie.cientifico);
-
-    if (especie.vulgar) {
-      item.append(especie.vulgar + " (", enlace, ")");
-    } else {
-      item.append(enlace);
-    }
-    destino.appendChild(item);
-  }
-
-  function mostrarAnfibios() {
-    const resultados = buscarAnfibios();
-
-    listaAnfibios.replaceChildren();
-    listaAnfibiosVulgares.replaceChildren();
-
-    [...resultados]
-      .sort((a, b) => a.cientifico.localeCompare(b.cientifico))
-      .forEach(especie => agregarAnfibio(listaAnfibios, especie));
-
-    resultados
-      .filter(especie => especie.vulgar)
-      .sort((a, b) => a.vulgar.localeCompare(b.vulgar))
-      .forEach(especie => agregarAnfibio(listaAnfibiosVulgares, especie));
-
-    mostrarTotal();
-  }
-
-  function mostrarTotal() {
-    estado.textContent =
-      "Especies encontradas: " + lista.children.length + " reptiles y " +
-      listaAnfibios.children.length + " anfibios";
-  }
-
-  busqueda.addEventListener("input", mostrarEspecies);
-  busqueda.addEventListener("input", mostrarVulgares);
-  busqueda.addEventListener("input", mostrarAnfibios);
+  Promise.all(grupos.map(grupo =>
+    fetch(grupo.archivo)
+      .then(respuesta => {
+        if (!respuesta.ok) throw new Error("No se pudo abrir " + grupo.archivo);
+        return respuesta.text();
+      })
+      .then(texto => { grupo.especies = leerEspecies(texto); })
+  ))
+    .then(() => {
+      mostrar();
+      busqueda.addEventListener("input", mostrar);
+    })
+    .catch(error => {
+      estado.textContent = "No se pudieron cargar las especies.";
+      console.error(error);
+    });
 </script>
 
 </body>
