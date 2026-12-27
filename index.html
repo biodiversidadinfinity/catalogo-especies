@@ -1,324 +1,222 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Catálogo de Biodiversidad</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 1000px;
-      margin: 30px auto;
-      padding: 0 18px;
-      line-height: 1.6;
-      color: #222;
-    }
-    h1 { color: #28613a; }
-    input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 12px;
-      margin: 12px 0 20px;
-      font-size: 16px;
-    }
-    li { margin-bottom: 8px; }
-    a { color: #1769aa; }
-    #estado { color: #555; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de Biodiversidad</title>
+<meta name="claude:search" content="Catálogo de reptiles y anfibios con 961 especies. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre y filtrar por grupo, continente, país y ecorregión. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:ital,wght@1,500&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#17231b,#e9f0e6);--soft:light-dark(#52605a,#a9b8ac);
+  --line:light-dark(#d5ddd3,#2c3d32);--panel:light-dark(#e6efd9,#18281d);--field:light-dark(#ffffff,#0f1a13);
+  --deep:#1c4a2d;--strong:light-dark(#1c4a2d,#b9dc8c);--onstrong:light-dark(#ffffff,#10200f);
+  --rep:light-dark(#8a4b00,#f0b45c);--anf:light-dark(#00657a,#6fcbe0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Arial,sans-serif;overflow-x:clip}
+.band{padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:auto}
+[hidden]{display:none!important}
+
+header{background:var(--deep);color:#fff;position:relative;overflow:hidden;padding-block:clamp(28px,5vw,56px)}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .in{position:relative}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;font-size:18px;max-width:34em}
+
+#filtros{background:var(--panel);padding-block:22px}
+.fila{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:18px}
+.fila:first-child{margin-top:0}
+fieldset{border:0;margin:0;padding:0}
+legend,label{display:block;font-weight:700;padding:0;margin-bottom:6px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:6px 14px}
+button{cursor:pointer;font-weight:500}
+button[aria-pressed=true]{background:var(--strong);border-color:var(--strong);color:var(--onstrong);font-weight:700}
+button small{font-size:14px;opacity:.8;margin-left:3px}
+:focus-visible{outline:3px solid var(--anf);outline-offset:2px}
+.busca{flex:1 1 300px}
+.busca input,.pais select{width:100%}
+.pais{flex:0 1 260px}
+
+main{padding-block:24px 56px}
+.cuenta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-height:44px}
+.cuenta p{margin:0;font-weight:700;font-size:19px}
+h2{font-size:28px;line-height:1.1;font-weight:800;color:var(--strong);margin:28px 0 6px;padding-bottom:6px;border-bottom:3px solid var(--strong)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:6px 24px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+h3{margin:0;font-size:21px;line-height:1.2;font-weight:700}
+i{font-family:Alegreya,Georgia,serif;font-weight:500;font-size:19px}
+h3 i{font-size:23px}
+.g{font-size:15px;font-weight:700}
+.Reptiles{color:var(--rep)}.Anfibios{color:var(--anf)}
+.lugar p{margin:0}
+summary{cursor:pointer;color:var(--strong);font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+#indice{gap:6px;margin-top:8px}#indice button{padding:6px 10px;min-width:44px}
+#subir{position:fixed;right:max(16px,2vw);bottom:16px;background:var(--strong);border-color:var(--bg);color:var(--onstrong);font-weight:700}
+.nada{padding:32px 0;font-size:19px}
+@media(max-width:720px){li{grid-template-columns:minmax(0,1fr)}.pais{flex:1 1 100%}}
+</style>
 </head>
 <body>
-  <h1>Catálogo de Biodiversidad</h1>
-  <p>Índice de especies y enlaces a mis blogs.</p>
+<header class="band">
+  <svg aria-hidden="true"><defs><pattern id="escamas" width="56" height="56" patternUnits="userSpaceOnUse">
+    <g fill="#235a37" stroke="#173d25" stroke-width="2">
+      <path d="M0 28 Q0 52 28 64 Q56 52 56 28 Q28 40 0 28Z" transform="translate(0 -28)"/>
+      <path d="M0 28 Q0 52 28 64 Q56 52 56 28 Q28 40 0 28Z" transform="translate(-28 0)"/>
+      <path d="M0 28 Q0 52 28 64 Q56 52 56 28 Q28 40 0 28Z" transform="translate(28 0)"/>
+    </g></pattern></defs><rect width="100%" height="100%" fill="url(#escamas)"/></svg>
+  <div class="in">
+    <h1>Catálogo de Biodiversidad</h1>
+    <p>Reptiles y anfibios publicados en mis blogs.</p>
+  </div>
+</header>
 
-  <label for="busqueda">Buscar por nombre vulgar o científico:</label>
-  <input id="busqueda" type="search"
-         placeholder="Escribí el nombre de una especie">
+<section id="filtros" class="band" aria-label="Buscar y filtrar"><div class="in">
+  <div class="fila">
+    <fieldset><legend>Ver por</legend><div class="ops" id="vistas"></div></fieldset>
+    <div class="busca"><label for="busqueda">Buscar un animal</label>
+      <input id="busqueda" type="search" placeholder="Nombre vulgar o científico" autocomplete="off"></div>
+  </div>
+  <div class="fila">
+    <fieldset><legend>Grupo</legend><div class="ops" id="grupos"></div></fieldset>
+    <fieldset><legend>Continente donde vive</legend><div class="ops" id="continentes"></div></fieldset>
+    <div class="pais"><label for="pais">País</label><select id="pais"></select></div>
+    <div class="pais"><label for="ecorregion">Ecorregión</label><select id="ecorregion"></select></div>
+  </div>
+</div></section>
 
-  <p>
-    Ir a:
-    <a href="#reptiles-cientifico">Reptiles por nombre científico</a> |
-    <a href="#reptiles-vulgar">Reptiles por nombre vulgar</a> |
-    <a href="#anfibios-cientifico">Anfibios por nombre científico</a> |
-    <a href="#anfibios-vulgar">Anfibios por nombre vulgar</a>
-  </p>
+<main class="band"><div class="in">
+  <div class="cuenta"><p id="estado" role="status">Cargando animales…</p><button id="limpiar" type="button" hidden>Quitar filtros</button></div>
+  <nav id="indice" class="ops" aria-label="Ir a"></nav>
+  <div id="lista"></div>
+  <button id="subir" type="button" hidden>Volver arriba</button>
+</div></main>
 
-  <p id="estado">Cargando especies...</p>
-
-  <h2 id="reptiles-cientifico">Lista de reptiles por nombre científico</h2>
-<ul id="lista"></ul>
-
-<h2 id="reptiles-vulgar">Lista de reptiles por nombre vulgar</h2>
-<ul id="listaVulgares"></ul>
-
-<h2 id="anfibios-cientifico">Lista de anfibios por nombre científico</h2>
-<ul id="listaAnfibios"></ul>
-
-<h2 id="anfibios-vulgar">Lista de anfibios por nombre vulgar</h2>
-<ul id="listaAnfibiosVulgares"></ul>
-
-  
 <script>
-  const archivo = "https://raw.githubusercontent.com/biodiversidadinfinity/catalogo-especies/main/Reptiles%20kon%20enlases.txt";
-const archivoVulgares = "https://raw.githubusercontent.com/biodiversidadinfinity/catalogo-especies/main/reptiles-vulgares.html";
-  const archivoAnfibios = "anfibios.html";
-  const lista = document.getElementById("lista");
-  const listaVulgares = document.getElementById("listaVulgares");
-  const listaAnfibios = document.getElementById("listaAnfibios");
-  const listaAnfibiosVulgares = document.getElementById("listaAnfibiosVulgares");
-  const estado = document.getElementById("estado");
-  const busqueda = document.getElementById("busqueda");
-
+{
+  // especies.json tiene una entrada por especie. "vive" se tomó de cada publicación: continente, y países dentro de él.
+  // "ecorregiones" reduce el hábitat y la ecorregión de cada publicación a las categorías simples de abajo.
   let especies = [];
-let especiesVulgares = [];
-  let anfibios = [];
-  fetch(archivo)
-    .then(respuesta => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo abrir el archivo.");
-      }
-      return respuesta.arrayBuffer();
-    })
-    // Word guardó este archivo en windows-1252, no en UTF-8.
-    .then(datos => new TextDecoder("windows-1252").decode(datos))
-    .then(texto => {
-      const documento = new DOMParser().parseFromString(
-        texto, "text/html"
-      );
 
-      const enlaces = documento.querySelectorAll("a[href]");
-      const vistos = new Set();
+  const vistas = [["vulgar", "Nombre vulgar"], ["cientifico", "Nombre científico"], ["vive", "Dónde vive"]];
+  const continentes = ["América", "Europa", "África", "Asia", "Oceanía"];
+  const ecorregiones = ["Bosques", "Selvas", "Matorrales", "Sabanas", "Praderas", "Estepas", "Desiertos", "Montañas", "Zonas rocosas", "Ríos y humedales", "Mar y costas"];
+  const inicial = { grupo: "", continente: "", pais: "", ecorregion: "", texto: "" };
+  let vista = "vulgar";
+  let filtro = { ...inicial };
 
-      enlaces.forEach(enlace => {
-        const cientifico = enlace.textContent
-          .trim().replace(/\s+/g, " ")
-          // A veces el paréntesis de cierre quedó dentro del enlace.
-          .replace(/^([^(]*)\)$/, "$1");
-        const url = enlace.href;
-        const parrafo = enlace.closest("p");
+  const $ = id => document.getElementById(id);
+  const simple = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const escapar = t => t.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const comparar = (a, b) => a.localeCompare(b, "es");
+  const SIN_VULGAR = "Sin nombre vulgar";
+  const nombre = e => vista === "cientifico" ? e.cientifico : e.vulgar || e.cientifico;
 
-        if (!cientifico || !parrafo || vistos.has(url)) return;
+  // El país se busca dentro del continente elegido, no por separado.
+  const coincide = (e, f) =>
+    (!f.grupo || e.grupo === f.grupo) &&
+    (!f.ecorregion || e.ecorregiones.includes(f.ecorregion)) &&
+    e.vive.some(v => (!f.continente || v.continente === f.continente) && (!f.pais || v.paises.includes(f.pais))) &&
+    simple(e.vulgar + " " + e.cientifico).includes(simple(f.texto));
+  const cuantos = cambio => especies.filter(e => coincide(e, { ...filtro, ...cambio })).length;
 
-        if (!/^https?:$/.test(new URL(url).protocol)) return;
+  const boton = (tipo, valor, texto, activo, cantidad) =>
+    `<button type="button" data-${tipo}="${escapar(valor)}" aria-pressed="${activo}">${escapar(texto)}${cantidad === undefined ? "" : ` <small>${cantidad}</small>`}</button>`;
 
-        vistos.add(url);
+  function lugar(v) {
+    const p = v.paises, corta = p.length > 8;
+    const texto = corta ? p.slice(0, 6).join(", ") : p.join(", ");
+    return `<p><b>${escapar(v.continente)}${p.length ? ":" : ""}</b> ${escapar(texto)}</p>` +
+      (corta ? `<details><summary>y ${p.length - 6} países más</summary>${escapar(p.slice(6).join(", "))}</details>` : "");
+  }
 
-        const textoCompleto = parrafo.textContent
-          .replace(/\u00a0/g, " ")
-          .replace(/\s+/g, " ")
-          .trim();
+  function ficha(e) {
+    // Por nombre científico se muestra solo ese nombre.
+    const titulo = vista === "cientifico" || !e.vulgar
+      ? `<h3><i>${escapar(e.cientifico)}</i></h3>`
+      : `<h3>${escapar(e.vulgar)}</h3><i>${escapar(e.cientifico)}</i>`;
+    return `<li><div>${titulo}<div class="g ${e.grupo}">${e.grupo === "Reptiles" ? "Reptil" : "Anfibio"}</div></div>
+      <div class="lugar">${e.oceanos ? `<p><b>Océanos:</b> ${escapar(e.oceanos)}</p>` : ""}${e.vive.map(lugar).join("")}${e.ecorregiones.length ? `<p><b>Ecorregión:</b> ${escapar(e.ecorregiones.join(", "))}</p>` : ""}</div>
+      <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(nombre(e))} en el blog">Ver en el blog</a></li>`;
+  }
 
-        const vulgar = textoCompleto
-          .replace(cientifico, "")
-          .replace(/[()[\]]/g, "")
-          .trim();
+  function opciones(tipo, todas, valores) {
+    $(tipo).innerHTML = `<option value="">${todas}</option>` + valores
+      .map(v => [v, cuantos({ [tipo]: v })]).filter(([v, n]) => n || v === filtro[tipo])
+      .map(([v, n]) => `<option value="${escapar(v)}">${escapar(v)} (${n})</option>`).join("");
+    $(tipo).value = filtro[tipo];
+  }
 
-        especies.push({
-          cientifico,
-          vulgar: vulgar || "Sin datos",
-          url
-        });
-      });
+  function mostrar() {
+    const elegidas = especies.filter(e => coincide(e, filtro)).sort((a, b) => comparar(nombre(a), nombre(b)));
 
-      mostrarEspecies();
-    })
-    .catch(error => {
-      estado.textContent =
-        "No se pudieron cargar las especies. Revisaremos el archivo.";
-      console.error(error);
-    });
+    $("vistas").innerHTML = vistas.map(([v, t]) => boton("vista", v, t, v === vista)).join("");
+    $("grupos").innerHTML = [["", "Todos"], ["Reptiles", "Reptiles"], ["Anfibios", "Anfibios"]]
+      .map(([v, t]) => boton("grupo", v, t, v === filtro.grupo, cuantos({ grupo: v }))).join("");
+    $("continentes").innerHTML = [["", "Todos"], ...continentes.map(c => [c, c])]
+      .map(([v, t]) => boton("continente", v, t, v === filtro.continente, cuantos({ continente: v, pais: "" }))).join("");
 
-    fetch(archivoVulgares)
-    .then(respuesta => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo abrir la lista de nombres vulgares.");
-      }
-    return respuesta.arrayBuffer();
-    })
-      .then(datos => new TextDecoder("utf-8").decode(datos))
-    .then(texto => {
-      const documentoVulgares = new DOMParser().parseFromString(
-        texto, "text/html"
-      );
+    const paises = [...new Set(especies.flatMap(e => e.vive)
+      .filter(v => !filtro.continente || v.continente === filtro.continente).flatMap(v => v.paises))].sort(comparar);
+    opciones("pais", "Todos los países", paises);
+    opciones("ecorregion", "Todas las ecorregiones", ecorregiones);
 
-       
+    // Títulos de la lista: la inicial, o el continente cuando se ve por dónde vive.
+    const secciones = new Map();
+    const sumar = (titulo, e) => secciones.set(titulo, [...(secciones.get(titulo) || []), e]);
+    if (vista === "vive") {
+      continentes.filter(c => !filtro.continente || c === filtro.continente).forEach(c =>
+        elegidas.filter(e => coincide(e, { ...filtro, continente: c })).forEach(e => sumar(c, e)));
+    } else {
+      const sinVulgar = e => vista === "vulgar" && !e.vulgar;
+      elegidas.filter(e => !sinVulgar(e)).forEach(e => sumar(simple(nombre(e))[0].toUpperCase(), e));
+      elegidas.filter(sinVulgar).forEach(e => sumar(SIN_VULGAR, e));
+    }
+    $("lista").innerHTML = [...secciones].map(([t, es], i) => `<section id="s${i}"><h2>${t}</h2><ul>${es.map(ficha).join("")}</ul></section>`).join("") ||
+      `<p class="nada">No hay animales con esa combinación. Probá quitar algún filtro.</p>`;
+    $("indice").innerHTML = secciones.size < 2 ? "" :
+      [...secciones.keys()].map((t, i) => `<button type="button" data-ir="s${i}">${t}</button>`).join("");
+    $("estado").textContent = elegidas.length === 1 ? "1 animal" : elegidas.length + " animales";
+    $("limpiar").hidden = !Object.values(filtro).some(Boolean);
+  }
 
-     documentoVulgares.querySelectorAll("p").forEach(parrafo => {
-  parrafo.querySelectorAll("a[href]").forEach(enlace => {
-    const cientifico = enlace.textContent
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!cientifico) return;
-
-    // Toma el nombre vulgar que precede al enlace. Está dentro de <b>.
-    const vulgar = parrafo.textContent
-      .slice(0, parrafo.textContent.lastIndexOf(enlace.textContent))
-      .replace(/[()[\]]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
-
-    if (!vulgar) return;
-
-    especiesVulgares.push({
-      vulgar,
-      cientifico,
-      url: enlace.href
-    });
+  $("filtros").addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    const [tipo, valor] = Object.entries(b.dataset)[0];
+    if (tipo === "vista") vista = valor;
+    else {
+      filtro[tipo] = valor;
+      if (tipo === "continente") filtro.pais = "";
+    }
+    mostrar();
+    // Los botones se vuelven a dibujar: se devuelve el foco al que se tocó.
+    document.querySelector(`[data-${tipo}="${valor}"]`).focus();
   });
-});
-      mostrarVulgares();
+  ["pais", "ecorregion"].forEach(tipo =>
+    $(tipo).addEventListener("change", ev => { filtro[tipo] = ev.target.value; mostrar(); }));
+  $("busqueda").addEventListener("input", ev => { filtro.texto = ev.target.value; mostrar(); });
+  $("limpiar").addEventListener("click", () => { filtro = { ...inicial }; $("busqueda").value = ""; mostrar(); $("busqueda").focus(); });
 
+  $("indice").addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (b) $(b.dataset.ir).scrollIntoView();
+  });
+  $("subir").addEventListener("click", () => scrollTo(0, 0));
+  addEventListener("scroll", () => { $("subir").hidden = scrollY < 1200; }, { passive: true });
 
-    })
-  
+  fetch("especies.json")
+    .then(r => { if (!r.ok) throw new Error("No se pudo abrir especies.json"); return r.json(); })
+    .then(datos => { especies = datos; mostrar(); })
     .catch(error => {
+      $("estado").textContent = "No se pudieron cargar los animales. Probá recargar la página.";
       console.error(error);
-    });
-
-  fetch(archivoAnfibios)
-    .then(respuesta => {
-      if (!respuesta.ok) {
-        throw new Error("No se pudo abrir la lista de anfibios.");
-      }
-      return respuesta.text();
-    })
-    .then(texto => {
-      const documento = new DOMParser().parseFromString(texto, "text/html");
-
-      documento.querySelectorAll("p").forEach(parrafo => {
-        const enlace = parrafo.querySelector("a[href]");
-        if (!enlace) return;
-
-        const cientifico = enlace.textContent.trim();
-        const vulgar = parrafo.textContent
-          .replace("(" + cientifico + ")", "")
-          .trim();
-
-        anfibios.push({
-          cientifico,
-          // Algunas especies no tienen nombre vulgar.
-          vulgar: vulgar === cientifico ? "" : vulgar,
-          url: enlace.href
-        });
-      });
-
-      mostrarAnfibios();
-    })
-    .catch(error => {
-      console.error(error);
-    });
-
-  function crearEnlace(especie, texto) {
-    const enlace = document.createElement("a");
-    enlace.href = especie.url;
-    enlace.textContent = texto;
-    enlace.target = "_blank";
-    enlace.rel = "noopener noreferrer";
-    return enlace;
-  }
-
-  function mostrarEspecies() {
-    const termino = busqueda.value.toLowerCase().trim();
-
-    const resultados = especies.filter(especie =>
-      especie.cientifico.toLowerCase().includes(termino) ||
-      especie.vulgar.toLowerCase().includes(termino)
-    );
-
-    lista.replaceChildren();
-
-    [...resultados]
-      .sort((a, b) =>
-        a.cientifico.localeCompare(b.cientifico)
-      )
-      .forEach(especie => {
-        const item = document.createElement("li");
-        item.append(
-          document.createTextNode(especie.vulgar + " ("),
-          crearEnlace(especie, especie.cientifico),
-          document.createTextNode(")")
-        );
-        lista.appendChild(item);
-      });
-
- 
-
-    mostrarTotal();
-  }
-function mostrarVulgares() {
-  const termino = busqueda.value.toLowerCase().trim();
-
-  const resultados = especiesVulgares.filter(especie =>
-    especie.vulgar.toLowerCase().includes(termino) ||
-    especie.cientifico.toLowerCase().includes(termino)
-  );
-
-  listaVulgares.replaceChildren();
-
-  resultados
-    .sort((a, b) => a.vulgar.localeCompare(b.vulgar))
-    .forEach(especie => {
-      const item = document.createElement("li");
-
-      item.append(
-        document.createTextNode(especie.vulgar + " ("),
-        crearEnlace(especie, especie.cientifico),
-        document.createTextNode(")")
-      );
-
-      listaVulgares.appendChild(item);
     });
 }
-
-  function buscarAnfibios() {
-    const termino = busqueda.value.toLowerCase().trim();
-
-    return anfibios.filter(especie =>
-      especie.cientifico.toLowerCase().includes(termino) ||
-      especie.vulgar.toLowerCase().includes(termino)
-    );
-  }
-
-  function agregarAnfibio(destino, especie) {
-    const item = document.createElement("li");
-    const enlace = crearEnlace(especie, especie.cientifico);
-
-    if (especie.vulgar) {
-      item.append(especie.vulgar + " (", enlace, ")");
-    } else {
-      item.append(enlace);
-    }
-    destino.appendChild(item);
-  }
-
-  function mostrarAnfibios() {
-    const resultados = buscarAnfibios();
-
-    listaAnfibios.replaceChildren();
-    listaAnfibiosVulgares.replaceChildren();
-
-    [...resultados]
-      .sort((a, b) => a.cientifico.localeCompare(b.cientifico))
-      .forEach(especie => agregarAnfibio(listaAnfibios, especie));
-
-    resultados
-      .filter(especie => especie.vulgar)
-      .sort((a, b) => a.vulgar.localeCompare(b.vulgar))
-      .forEach(especie => agregarAnfibio(listaAnfibiosVulgares, especie));
-
-    mostrarTotal();
-  }
-
-  function mostrarTotal() {
-    estado.textContent =
-      "Especies encontradas: " + lista.children.length + " reptiles y " +
-      listaAnfibios.children.length + " anfibios";
-  }
-
-  busqueda.addEventListener("input", mostrarEspecies);
-  busqueda.addEventListener("input", mostrarVulgares);
-  busqueda.addEventListener("input", mostrarAnfibios);
 </script>
-
 </body>
 </html>
