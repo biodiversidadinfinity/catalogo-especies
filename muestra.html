@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra del catálogo</title>
+<meta name="claude:search" content="Muestra de un catálogo de reptiles y anfibios con 20 especies. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre y filtrar por grupo, continente y país. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:ital,wght@1,500&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#17231b,#e9f0e6);--soft:light-dark(#52605a,#a9b8ac);
+  --line:light-dark(#d5ddd3,#2c3d32);--panel:light-dark(#e6efd9,#18281d);--field:light-dark(#ffffff,#0f1a13);
+  --deep:#1c4a2d;--strong:light-dark(#1c4a2d,#b9dc8c);--onstrong:light-dark(#ffffff,#10200f);
+  --rep:light-dark(#8a4b00,#f0b45c);--anf:light-dark(#00657a,#6fcbe0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Arial,sans-serif;overflow-x:clip}
+.band{padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:auto}
+[hidden]{display:none!important}
+
+header{background:var(--deep);color:#fff;position:relative;overflow:hidden;padding-block:clamp(28px,5vw,56px)}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .in{position:relative}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;font-size:18px;max-width:34em}
+
+#filtros{background:var(--panel);padding-block:22px}
+.fila{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:18px}
+.fila:first-child{margin-top:0}
+fieldset{border:0;margin:0;padding:0}
+legend,label{display:block;font-weight:700;padding:0;margin-bottom:6px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:6px 14px}
+button{cursor:pointer;font-weight:500}
+button[aria-pressed=true]{background:var(--strong);border-color:var(--strong);color:var(--onstrong);font-weight:700}
+button small{font-size:14px;opacity:.8;margin-left:3px}
+:focus-visible{outline:3px solid var(--anf);outline-offset:2px}
+.busca{flex:1 1 300px}
+.busca input,.pais select{width:100%}
+.pais{flex:0 1 260px}
+
+main{padding-block:24px 56px}
+.cuenta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;min-height:44px}
+.cuenta p{margin:0;font-weight:700;font-size:19px}
+h2{font-size:28px;line-height:1.1;font-weight:800;color:var(--strong);margin:28px 0 6px;padding-bottom:6px;border-bottom:3px solid var(--strong)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) auto;gap:6px 24px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+h3{margin:0;font-size:21px;line-height:1.2;font-weight:700}
+i{font-family:Alegreya,Georgia,serif;font-weight:500;font-size:19px}
+h3 i{font-size:23px}
+.g{font-size:15px;font-weight:700}
+.Reptiles{color:var(--rep)}.Anfibios{color:var(--anf)}
+.lugar p{margin:0}
+.prov{color:var(--soft);font-size:16px}
+summary{cursor:pointer;color:var(--strong);font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.nada{padding:32px 0;font-size:19px}
+@media(max-width:720px){li{grid-template-columns:minmax(0,1fr)}.pais{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg aria-hidden="true"><defs><pattern id="escamas" width="56" height="56" patternUnits="userSpaceOnUse">
+    <g fill="#235a37" stroke="#173d25" stroke-width="2">
+      <path d="M0 28 Q0 52 28 64 Q56 52 56 28 Q28 40 0 28Z" transform="translate(0 -28)"/>
+      <path d="M0 28 Q0 52 28 64 Q56 52 56 28 Q28 40 0 28Z" transform="translate(-28 0)"/>
+      <path d="M0 28 Q0 52 28 64 Q56 52 56 28 Q28 40 0 28Z" transform="translate(28 0)"/>
+    </g></pattern></defs><rect width="100%" height="100%" fill="url(#escamas)"/></svg>
+  <div class="in">
+    <h1>Catálogo de Biodiversidad</h1>
+    <p>Reptiles y anfibios publicados en mis blogs. Esta es una muestra con 20 especies.</p>
+  </div>
+</header>
+
+<section id="filtros" class="band" aria-label="Buscar y filtrar"><div class="in">
+  <div class="fila">
+    <fieldset><legend>Ver por</legend><div class="ops" id="vistas"></div></fieldset>
+    <div class="busca"><label for="busqueda">Buscar un animal</label>
+      <input id="busqueda" type="search" placeholder="Nombre vulgar o científico" autocomplete="off"></div>
+  </div>
+  <div class="fila">
+    <fieldset><legend>Grupo</legend><div class="ops" id="grupos"></div></fieldset>
+    <fieldset><legend>Continente donde vive</legend><div class="ops" id="continentes"></div></fieldset>
+    <div class="pais"><label for="pais">País</label><select id="pais"></select></div>
+  </div>
+</div></section>
+
+<main class="band"><div class="in">
+  <div class="cuenta"><p id="estado" role="status"></p><button id="limpiar" type="button" hidden>Quitar filtros</button></div>
+  <div id="lista"></div>
+</div></main>
+
+<script>
+{
+  // Una entrada por especie. "vive" se tomó de cada publicación: continente, y países dentro de él.
+  const especies = [
+    {"grupo": "Reptiles", "vulgar": "Boa constrictora", "cientifico": "Boa constrictor", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/ampalagua-boa-constrictor.html", "vive": [{"continente": "América", "paises": ["México", "Argentina", "Colombia", "Ecuador", "Perú", "Paraguay", "Brasil", "Bolivia", "Costa Rica", "Panamá", "Nicaragua", "Guatemala", "Honduras", "Surinam", "Guyana", "Guayana Francesa", "Venezuela"]}], "provincias": "San Luis, Mendoza, Córdoba, La Rioja, Catamarca, San Juan, Tucumán, Santiago del Estero, Santa Fe, Chaco, Formosa, Salta"},
+    {"grupo": "Reptiles", "vulgar": "Anaconda amarilla", "cientifico": "Eunectes notaeus", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/anaconda-amarilla-eunectes-notaeus.html", "vive": [{"continente": "América", "paises": ["Bolivia", "Paraguay", "Uruguay", "Brasil", "Argentina"]}], "provincias": "Entre Ríos, Corrientes, Misiones, Santa Fe, Chaco, Formosa"},
+    {"grupo": "Reptiles", "vulgar": "Lagarto de la Payunia", "cientifico": "Phymaturus payuniae", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/lagarto-de-la-payunia-phymaturus.html", "vive": [{"continente": "América", "paises": ["Argentina"]}], "provincias": "Mendoza"},
+    {"grupo": "Reptiles", "vulgar": "Lagarto cola piche sanjuanino", "cientifico": "Phymaturus punae", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/lagarto-cola-piche-sanjuanino.html", "vive": [{"continente": "América", "paises": ["Argentina"]}], "provincias": "Catamarca, La Rioja, San Juan"},
+    {"grupo": "Reptiles", "vulgar": "Tortuga canaleta chaqueña", "cientifico": "Acanthochelys pallidipectoris", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/tortuga-canaleta-chaquena-acanthochelys.html", "vive": [{"continente": "América", "paises": ["Argentina", "Paraguay", "Bolivia"]}], "provincias": "Chaco, Formosa, Salta, Santa Fe"},
+    {"grupo": "Reptiles", "vulgar": "Aligator de China", "cientifico": "Alligator sinensis", "url": "https://laberintoenextincion.blogspot.com/2009/10/aligator-de-china.html", "vive": [{"continente": "Asia", "paises": ["China"]}]},
+    {"grupo": "Reptiles", "vulgar": "Monitor de los manglares", "cientifico": "Varanus indicus", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/12/monitor-de-los-manglares-varanus-indicus.html", "vive": [{"continente": "Asia", "paises": ["Indonesia"]}, {"continente": "Oceanía", "paises": ["Australia", "Papúa Nueva Guinea", "Islas Salomón", "Islas Carolinas", "Islas Marianas", "Islas Marshall"]}]},
+    {"grupo": "Reptiles", "vulgar": "Boomslang", "cientifico": "Dispholidus typus", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/05/boomslang-dispholidus-typus.html", "vive": [{"continente": "África", "paises": ["Namibia", "Botsuana", "Zimbabue", "Sudáfrica", "Esuatini", "Mozambique", "Nigeria", "Camerún", "República Centroafricana", "República Democrática del Congo", "Uganda", "Burundi", "Ruanda", "Malaui", "Kenia", "Tanzania", "Congo", "Angola", "Zambia", "Senegal", "Eritrea", "Etiopía", "Somalia", "Malí", "Costa de Marfil", "Gambia", "Benín", "Togo", "Sierra Leona", "Guinea", "Liberia", "Ghana", "Burkina Faso"]}]},
+    {"grupo": "Reptiles", "vulgar": "Boa arborícola de Madagascar", "cientifico": "Sanzinia madagascariensis", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/05/boa-arboricola-de-madagascar-sanzinia.html", "vive": [{"continente": "África", "paises": ["Madagascar"]}]},
+    {"grupo": "Reptiles", "vulgar": "Lagartija colirroja", "cientifico": "Acanthodactylus erythrurus", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/10/lagartija-colirroja-acanthodactylus.html", "vive": [{"continente": "Europa", "paises": ["Portugal", "España"]}, {"continente": "África", "paises": ["Marruecos", "Argelia"]}]},
+    {"grupo": "Anfibios", "vulgar": "Escuerzo común", "cientifico": "Ceratophrys ornata", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/11/escuerzo-comun-ceratophrys-ornata.html", "vive": [{"continente": "América", "paises": ["Argentina"]}], "provincias": "Buenos Aires, Córdoba, Entre Ríos, La Pampa, Río Negro, Santa Fe"},
+    {"grupo": "Anfibios", "vulgar": "Escuerzo chaqueño", "cientifico": "Ceratophrys cranwelli", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/11/escuerzo-chaqueno-ceratophrys-cranwelli.html", "vive": [{"continente": "América", "paises": ["Argentina", "Bolivia", "Brasil", "Paraguay"]}], "provincias": "Chaco, Córdoba, Santa Fe"},
+    {"grupo": "Anfibios", "vulgar": "Sapito panza roja de las Yungas", "cientifico": "Melanophryniscus rubriventris", "url": "https://faunayfloradelargentinanativa.blogspot.com/2021/10/sapito-panza-roja-de-las-yungas.html", "vive": [{"continente": "América", "paises": ["Argentina", "Bolivia"]}], "provincias": "Jujuy, Salta"},
+    {"grupo": "Anfibios", "vulgar": "Axolote", "cientifico": "Ambystoma mexicanum", "url": "https://laberintoenextincion.blogspot.com/2010/12/axolote-ambystoma-mexicanum.html", "vive": [{"continente": "América", "paises": ["México"]}]},
+    {"grupo": "Anfibios", "vulgar": "Rana pecho espinoso de Cantillana", "cientifico": "Alsodes cantillanensis", "url": "https://laberintoenextincion.blogspot.com/2010/12/rana-pecho-espinoso-de-cantillana.html", "vive": [{"continente": "América", "paises": ["Chile"]}]},
+    {"grupo": "Anfibios", "vulgar": "Rana dorada de Supatá", "cientifico": "Andinobates supata", "url": "https://laberintoenextincion.blogspot.com/2025/08/rana-dorada-de-supata-andinobates-supata.html", "vive": [{"continente": "América", "paises": ["Colombia"]}]},
+    {"grupo": "Anfibios", "vulgar": "Salamandra gigante china", "cientifico": "Andrias davidianus", "url": "https://laberintoenextincion.blogspot.com/2010/12/salamandra-gigante-china-andrias.html", "vive": [{"continente": "Asia", "paises": ["China"]}]},
+    {"grupo": "Anfibios", "vulgar": "Sapo enano de Kandian", "cientifico": "Adenomus kandianus", "url": "https://laberintoenextincion.blogspot.com/2010/12/sapo-enano-de-kandian-adenomus-kandianus.html", "vive": [{"continente": "Asia", "paises": ["Sri Lanka"]}]},
+    {"grupo": "Anfibios", "vulgar": "Sapo leopardo occidental", "cientifico": "Sclerophrys pantherina", "url": "https://laberintoenextincion.blogspot.com/2010/12/sapo-leopardo-occidental-amietophrynus.html", "vive": [{"continente": "África", "paises": ["Sudáfrica"]}]},
+    {"grupo": "Anfibios", "vulgar": "Salamandra común", "cientifico": "Salamandra salamandra", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2015/02/salamandra-comun-salamandra-salamandra.html", "vive": [{"continente": "Europa", "paises": ["Albania", "Austria", "Bélgica", "Bosnia y Herzegovina", "Bulgaria", "Croacia", "República Checa", "Francia", "Alemania", "Grecia", "Hungría", "Italia", "Luxemburgo", "Macedonia", "Montenegro", "Países Bajos", "Polonia", "Portugal", "Rumania", "Serbia", "Eslovaquia", "Eslovenia", "España", "Suiza", "Turquía", "Ucrania"]}]}
+  ];
+
+  const vistas = [["vulgar", "Nombre vulgar"], ["cientifico", "Nombre científico"], ["vive", "Dónde vive"]];
+  const continentes = ["América", "Europa", "África", "Asia", "Oceanía"];
+  const inicial = { grupo: "", continente: "", pais: "", texto: "" };
+  let vista = "vulgar";
+  let filtro = { ...inicial };
+
+  const $ = id => document.getElementById(id);
+  const simple = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const escapar = t => t.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const comparar = (a, b) => a.localeCompare(b, "es");
+  const nombre = e => vista === "cientifico" ? e.cientifico : e.vulgar || e.cientifico;
+
+  // El país se busca dentro del continente elegido, no por separado.
+  const coincide = (e, f) =>
+    (!f.grupo || e.grupo === f.grupo) &&
+    e.vive.some(v => (!f.continente || v.continente === f.continente) && (!f.pais || v.paises.includes(f.pais))) &&
+    simple(e.vulgar + " " + e.cientifico).includes(simple(f.texto));
+  const cuantos = cambio => especies.filter(e => coincide(e, { ...filtro, ...cambio })).length;
+
+  const boton = (tipo, valor, texto, activo, cantidad) =>
+    `<button type="button" data-${tipo}="${escapar(valor)}" aria-pressed="${activo}">${escapar(texto)}${cantidad === undefined ? "" : ` <small>${cantidad}</small>`}</button>`;
+
+  function lugar(v) {
+    const p = v.paises, corta = p.length > 8;
+    const texto = corta ? p.slice(0, 6).join(", ") : p.join(", ");
+    return `<p><b>${escapar(v.continente)}:</b> ${escapar(texto)}</p>` +
+      (corta ? `<details><summary>y ${p.length - 6} países más</summary>${escapar(p.slice(6).join(", "))}</details>` : "");
+  }
+
+  function ficha(e) {
+    // Por nombre científico se muestra solo ese nombre.
+    const titulo = vista === "cientifico" || !e.vulgar
+      ? `<h3><i>${escapar(e.cientifico)}</i></h3>`
+      : `<h3>${escapar(e.vulgar)}</h3><i>${escapar(e.cientifico)}</i>`;
+    return `<li><div>${titulo}<div class="g ${e.grupo}">${e.grupo === "Reptiles" ? "Reptil" : "Anfibio"}</div></div>
+      <div class="lugar">${e.vive.map(lugar).join("")}${e.provincias ? `<p class="prov">En Argentina: ${escapar(e.provincias)}</p>` : ""}</div>
+      <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(nombre(e))} en el blog">Ver en el blog</a></li>`;
+  }
+
+  function mostrar() {
+    const elegidas = especies.filter(e => coincide(e, filtro)).sort((a, b) => comparar(nombre(a), nombre(b)));
+
+    $("vistas").innerHTML = vistas.map(([v, t]) => boton("vista", v, t, v === vista)).join("");
+    $("grupos").innerHTML = [["", "Todos"], ["Reptiles", "Reptiles"], ["Anfibios", "Anfibios"]]
+      .map(([v, t]) => boton("grupo", v, t, v === filtro.grupo, cuantos({ grupo: v }))).join("");
+    $("continentes").innerHTML = [["", "Todos"], ...continentes.map(c => [c, c])]
+      .map(([v, t]) => boton("continente", v, t, v === filtro.continente, cuantos({ continente: v, pais: "" }))).join("");
+
+    const paises = [...new Set(especies.flatMap(e => e.vive)
+      .filter(v => !filtro.continente || v.continente === filtro.continente).flatMap(v => v.paises))].sort(comparar);
+    $("pais").innerHTML = `<option value="">Todos los países</option>` + paises
+      .map(p => [p, cuantos({ pais: p })]).filter(([p, n]) => n || p === filtro.pais)
+      .map(([p, n]) => `<option value="${escapar(p)}">${escapar(p)} (${n})</option>`).join("");
+    $("pais").value = filtro.pais;
+
+    // Títulos de la lista: la inicial, o el continente cuando se ve por dónde vive.
+    const secciones = new Map();
+    const sumar = (titulo, e) => secciones.set(titulo, [...(secciones.get(titulo) || []), e]);
+    if (vista === "vive") {
+      continentes.filter(c => !filtro.continente || c === filtro.continente).forEach(c =>
+        elegidas.filter(e => coincide(e, { ...filtro, continente: c })).forEach(e => sumar(c, e)));
+    } else {
+      elegidas.forEach(e => sumar(simple(nombre(e))[0].toUpperCase(), e));
+    }
+    $("lista").innerHTML = [...secciones].map(([t, es]) => `<section><h2>${t}</h2><ul>${es.map(ficha).join("")}</ul></section>`).join("") ||
+      `<p class="nada">No hay animales con esa combinación. Probá quitar algún filtro.</p>`;
+    $("estado").textContent = elegidas.length === 1 ? "1 animal" : elegidas.length + " animales";
+    $("limpiar").hidden = !Object.values(filtro).some(Boolean);
+  }
+
+  $("filtros").addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    const [tipo, valor] = Object.entries(b.dataset)[0];
+    if (tipo === "vista") vista = valor;
+    else {
+      filtro[tipo] = valor;
+      if (tipo === "continente") filtro.pais = "";
+    }
+    mostrar();
+    // Los botones se vuelven a dibujar: se devuelve el foco al que se tocó.
+    document.querySelector(`[data-${tipo}="${valor}"]`).focus();
+  });
+  $("pais").addEventListener("change", ev => { filtro.pais = ev.target.value; mostrar(); });
+  $("busqueda").addEventListener("input", ev => { filtro.texto = ev.target.value; mostrar(); });
+  $("limpiar").addEventListener("click", () => { filtro = { ...inicial }; $("busqueda").value = ""; mostrar(); $("busqueda").focus(); });
+
+  mostrar();
+}
+</script>
+</body>
+</html>
