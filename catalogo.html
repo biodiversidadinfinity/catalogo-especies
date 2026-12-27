@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muestra del catálogo</title>
-<meta name="claude:search" content="Muestra de un catálogo de reptiles y anfibios con 20 especies. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre y filtrar por grupo, continente y país. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
+<title>Catálogo de Biodiversidad</title>
+<meta name="claude:search" content="Catálogo de reptiles y anfibios con 961 especies. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre y filtrar por grupo, continente y país. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:ital,wght@1,500&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -55,6 +55,8 @@ h3 i{font-size:23px}
 .lugar p{margin:0}
 summary{cursor:pointer;color:var(--strong);font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+#indice{gap:6px;margin-top:8px}#indice button{padding:6px 10px;min-width:44px}
+#subir{position:fixed;right:max(16px,2vw);bottom:16px;background:var(--strong);border-color:var(--bg);color:var(--onstrong);font-weight:700}
 .nada{padding:32px 0;font-size:19px}
 @media(max-width:720px){li{grid-template-columns:minmax(0,1fr)}.pais{flex:1 1 100%}}
 </style>
@@ -69,7 +71,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     </g></pattern></defs><rect width="100%" height="100%" fill="url(#escamas)"/></svg>
   <div class="in">
     <h1>Catálogo de Biodiversidad</h1>
-    <p>Reptiles y anfibios publicados en mis blogs. Esta es una muestra con 20 especies.</p>
+    <p>Reptiles y anfibios publicados en mis blogs.</p>
   </div>
 </header>
 
@@ -87,35 +89,16 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
 </div></section>
 
 <main class="band"><div class="in">
-  <div class="cuenta"><p id="estado" role="status"></p><button id="limpiar" type="button" hidden>Quitar filtros</button></div>
+  <div class="cuenta"><p id="estado" role="status">Cargando animales…</p><button id="limpiar" type="button" hidden>Quitar filtros</button></div>
+  <nav id="indice" class="ops" aria-label="Ir a"></nav>
   <div id="lista"></div>
+  <button id="subir" type="button" hidden>Volver arriba</button>
 </div></main>
 
 <script>
 {
-  // Una entrada por especie. "vive" se tomó de cada publicación: continente, y países dentro de él.
-  const especies = [
-    {"grupo": "Reptiles", "vulgar": "Boa constrictora", "cientifico": "Boa constrictor", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/ampalagua-boa-constrictor.html", "vive": [{"continente": "América", "paises": ["México", "Argentina", "Colombia", "Ecuador", "Perú", "Paraguay", "Brasil", "Bolivia", "Costa Rica", "Panamá", "Nicaragua", "Guatemala", "Honduras", "Surinam", "Guyana", "Guayana Francesa", "Venezuela"]}]},
-    {"grupo": "Reptiles", "vulgar": "Anaconda amarilla", "cientifico": "Eunectes notaeus", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/anaconda-amarilla-eunectes-notaeus.html", "vive": [{"continente": "América", "paises": ["Bolivia", "Paraguay", "Uruguay", "Brasil", "Argentina"]}]},
-    {"grupo": "Reptiles", "vulgar": "Lagarto de la Payunia", "cientifico": "Phymaturus payuniae", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/lagarto-de-la-payunia-phymaturus.html", "vive": [{"continente": "América", "paises": ["Argentina"]}]},
-    {"grupo": "Reptiles", "vulgar": "Lagarto cola piche sanjuanino", "cientifico": "Phymaturus punae", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/lagarto-cola-piche-sanjuanino.html", "vive": [{"continente": "América", "paises": ["Argentina"]}]},
-    {"grupo": "Reptiles", "vulgar": "Tortuga canaleta chaqueña", "cientifico": "Acanthochelys pallidipectoris", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/04/tortuga-canaleta-chaquena-acanthochelys.html", "vive": [{"continente": "América", "paises": ["Argentina", "Paraguay", "Bolivia"]}]},
-    {"grupo": "Reptiles", "vulgar": "Aligator de China", "cientifico": "Alligator sinensis", "url": "https://laberintoenextincion.blogspot.com/2009/10/aligator-de-china.html", "vive": [{"continente": "Asia", "paises": ["China"]}]},
-    {"grupo": "Reptiles", "vulgar": "Monitor de los manglares", "cientifico": "Varanus indicus", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/12/monitor-de-los-manglares-varanus-indicus.html", "vive": [{"continente": "Asia", "paises": ["Indonesia"]}, {"continente": "Oceanía", "paises": ["Australia", "Papúa Nueva Guinea", "Islas Salomón", "Islas Carolinas", "Islas Marianas", "Islas Marshall"]}]},
-    {"grupo": "Reptiles", "vulgar": "Boomslang", "cientifico": "Dispholidus typus", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/05/boomslang-dispholidus-typus.html", "vive": [{"continente": "África", "paises": ["Namibia", "Botsuana", "Zimbabue", "Sudáfrica", "Esuatini", "Mozambique", "Nigeria", "Camerún", "República Centroafricana", "República Democrática del Congo", "Uganda", "Burundi", "Ruanda", "Malaui", "Kenia", "Tanzania", "Congo", "Angola", "Zambia", "Senegal", "Eritrea", "Etiopía", "Somalia", "Malí", "Costa de Marfil", "Gambia", "Benín", "Togo", "Sierra Leona", "Guinea", "Liberia", "Ghana", "Burkina Faso"]}]},
-    {"grupo": "Reptiles", "vulgar": "Boa arborícola de Madagascar", "cientifico": "Sanzinia madagascariensis", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/05/boa-arboricola-de-madagascar-sanzinia.html", "vive": [{"continente": "África", "paises": ["Madagascar"]}]},
-    {"grupo": "Reptiles", "vulgar": "Lagartija colirroja", "cientifico": "Acanthodactylus erythrurus", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2014/10/lagartija-colirroja-acanthodactylus.html", "vive": [{"continente": "Europa", "paises": ["Portugal", "España"]}, {"continente": "África", "paises": ["Marruecos", "Argelia"]}]},
-    {"grupo": "Anfibios", "vulgar": "Escuerzo común", "cientifico": "Ceratophrys ornata", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/11/escuerzo-comun-ceratophrys-ornata.html", "vive": [{"continente": "América", "paises": ["Argentina"]}]},
-    {"grupo": "Anfibios", "vulgar": "Escuerzo chaqueño", "cientifico": "Ceratophrys cranwelli", "url": "https://faunayfloradelargentinanativa.blogspot.com/2011/11/escuerzo-chaqueno-ceratophrys-cranwelli.html", "vive": [{"continente": "América", "paises": ["Argentina", "Bolivia", "Brasil", "Paraguay"]}]},
-    {"grupo": "Anfibios", "vulgar": "Sapito panza roja de las Yungas", "cientifico": "Melanophryniscus rubriventris", "url": "https://faunayfloradelargentinanativa.blogspot.com/2021/10/sapito-panza-roja-de-las-yungas.html", "vive": [{"continente": "América", "paises": ["Argentina", "Bolivia"]}]},
-    {"grupo": "Anfibios", "vulgar": "Axolote", "cientifico": "Ambystoma mexicanum", "url": "https://laberintoenextincion.blogspot.com/2010/12/axolote-ambystoma-mexicanum.html", "vive": [{"continente": "América", "paises": ["México"]}]},
-    {"grupo": "Anfibios", "vulgar": "Rana pecho espinoso de Cantillana", "cientifico": "Alsodes cantillanensis", "url": "https://laberintoenextincion.blogspot.com/2010/12/rana-pecho-espinoso-de-cantillana.html", "vive": [{"continente": "América", "paises": ["Chile"]}]},
-    {"grupo": "Anfibios", "vulgar": "Rana dorada de Supatá", "cientifico": "Andinobates supata", "url": "https://laberintoenextincion.blogspot.com/2025/08/rana-dorada-de-supata-andinobates-supata.html", "vive": [{"continente": "América", "paises": ["Colombia"]}]},
-    {"grupo": "Anfibios", "vulgar": "Salamandra gigante china", "cientifico": "Andrias davidianus", "url": "https://laberintoenextincion.blogspot.com/2010/12/salamandra-gigante-china-andrias.html", "vive": [{"continente": "Asia", "paises": ["China"]}]},
-    {"grupo": "Anfibios", "vulgar": "Sapo enano de Kandian", "cientifico": "Adenomus kandianus", "url": "https://laberintoenextincion.blogspot.com/2010/12/sapo-enano-de-kandian-adenomus-kandianus.html", "vive": [{"continente": "Asia", "paises": ["Sri Lanka"]}]},
-    {"grupo": "Anfibios", "vulgar": "Sapo leopardo occidental", "cientifico": "Sclerophrys pantherina", "url": "https://laberintoenextincion.blogspot.com/2010/12/sapo-leopardo-occidental-amietophrynus.html", "vive": [{"continente": "África", "paises": ["Sudáfrica"]}]},
-    {"grupo": "Anfibios", "vulgar": "Salamandra común", "cientifico": "Salamandra salamandra", "url": "https://reptilesyanfibiosdelplanetazul.blogspot.com/2015/02/salamandra-comun-salamandra-salamandra.html", "vive": [{"continente": "Europa", "paises": ["Albania", "Austria", "Bélgica", "Bosnia y Herzegovina", "Bulgaria", "Croacia", "República Checa", "Francia", "Alemania", "Grecia", "Hungría", "Italia", "Luxemburgo", "Macedonia", "Montenegro", "Países Bajos", "Polonia", "Portugal", "Rumania", "Serbia", "Eslovaquia", "Eslovenia", "España", "Suiza", "Turquía", "Ucrania"]}]}
-  ];
+  // especies.json tiene una entrada por especie. "vive" se tomó de cada publicación: continente, y países dentro de él.
+  let especies = [];
 
   const vistas = [["vulgar", "Nombre vulgar"], ["cientifico", "Nombre científico"], ["vive", "Dónde vive"]];
   const continentes = ["América", "Europa", "África", "Asia", "Oceanía"];
@@ -127,6 +110,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   const simple = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const escapar = t => t.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const comparar = (a, b) => a.localeCompare(b, "es");
+  const SIN_VULGAR = "Sin nombre vulgar";
   const nombre = e => vista === "cientifico" ? e.cientifico : e.vulgar || e.cientifico;
 
   // El país se busca dentro del continente elegido, no por separado.
@@ -142,7 +126,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   function lugar(v) {
     const p = v.paises, corta = p.length > 8;
     const texto = corta ? p.slice(0, 6).join(", ") : p.join(", ");
-    return `<p><b>${escapar(v.continente)}:</b> ${escapar(texto)}</p>` +
+    return `<p><b>${escapar(v.continente)}${p.length ? ":" : ""}</b> ${escapar(texto)}</p>` +
       (corta ? `<details><summary>y ${p.length - 6} países más</summary>${escapar(p.slice(6).join(", "))}</details>` : "");
   }
 
@@ -152,7 +136,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       ? `<h3><i>${escapar(e.cientifico)}</i></h3>`
       : `<h3>${escapar(e.vulgar)}</h3><i>${escapar(e.cientifico)}</i>`;
     return `<li><div>${titulo}<div class="g ${e.grupo}">${e.grupo === "Reptiles" ? "Reptil" : "Anfibio"}</div></div>
-      <div class="lugar">${e.vive.map(lugar).join("")}</div>
+      <div class="lugar">${e.oceanos ? `<p><b>Océanos:</b> ${escapar(e.oceanos)}</p>` : ""}${e.vive.map(lugar).join("")}</div>
       <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(nombre(e))} en el blog">Ver en el blog</a></li>`;
   }
 
@@ -179,10 +163,14 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       continentes.filter(c => !filtro.continente || c === filtro.continente).forEach(c =>
         elegidas.filter(e => coincide(e, { ...filtro, continente: c })).forEach(e => sumar(c, e)));
     } else {
-      elegidas.forEach(e => sumar(simple(nombre(e))[0].toUpperCase(), e));
+      const sinVulgar = e => vista === "vulgar" && !e.vulgar;
+      elegidas.filter(e => !sinVulgar(e)).forEach(e => sumar(simple(nombre(e))[0].toUpperCase(), e));
+      elegidas.filter(sinVulgar).forEach(e => sumar(SIN_VULGAR, e));
     }
-    $("lista").innerHTML = [...secciones].map(([t, es]) => `<section><h2>${t}</h2><ul>${es.map(ficha).join("")}</ul></section>`).join("") ||
+    $("lista").innerHTML = [...secciones].map(([t, es], i) => `<section id="s${i}"><h2>${t}</h2><ul>${es.map(ficha).join("")}</ul></section>`).join("") ||
       `<p class="nada">No hay animales con esa combinación. Probá quitar algún filtro.</p>`;
+    $("indice").innerHTML = secciones.size < 2 ? "" :
+      [...secciones.keys()].map((t, i) => `<button type="button" data-ir="s${i}">${t}</button>`).join("");
     $("estado").textContent = elegidas.length === 1 ? "1 animal" : elegidas.length + " animales";
     $("limpiar").hidden = !Object.values(filtro).some(Boolean);
   }
@@ -204,7 +192,20 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   $("busqueda").addEventListener("input", ev => { filtro.texto = ev.target.value; mostrar(); });
   $("limpiar").addEventListener("click", () => { filtro = { ...inicial }; $("busqueda").value = ""; mostrar(); $("busqueda").focus(); });
 
-  mostrar();
+  $("indice").addEventListener("click", ev => {
+    const b = ev.target.closest("button");
+    if (b) $(b.dataset.ir).scrollIntoView();
+  });
+  $("subir").addEventListener("click", () => scrollTo(0, 0));
+  addEventListener("scroll", () => { $("subir").hidden = scrollY < 1200; }, { passive: true });
+
+  fetch("especies.json")
+    .then(r => { if (!r.ok) throw new Error("No se pudo abrir especies.json"); return r.json(); })
+    .then(datos => { especies = datos; mostrar(); })
+    .catch(error => {
+      $("estado").textContent = "No se pudieron cargar los animales. Probá recargar la página.";
+      console.error(error);
+    });
 }
 </script>
 </body>
