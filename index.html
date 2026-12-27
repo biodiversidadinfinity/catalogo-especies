@@ -34,32 +34,52 @@
   <input id="busqueda" type="search"
          placeholder="Escribí el nombre de una especie">
 
-  <h2>Lista de reptiles por nombre científico</h2>
+  <p>
+    Ir a:
+    <a href="#reptiles-cientifico">Reptiles por nombre científico</a> |
+    <a href="#reptiles-vulgar">Reptiles por nombre vulgar</a> |
+    <a href="#anfibios-cientifico">Anfibios por nombre científico</a> |
+    <a href="#anfibios-vulgar">Anfibios por nombre vulgar</a>
+  </p>
+
+  <p id="estado">Cargando especies...</p>
+
+  <h2 id="reptiles-cientifico">Lista de reptiles por nombre científico</h2>
 <ul id="lista"></ul>
 
-<h2>Lista de reptiles por nombre vulgar</h2>
+<h2 id="reptiles-vulgar">Lista de reptiles por nombre vulgar</h2>
 <ul id="listaVulgares"></ul>
 
-<p id="estado">Cargando especies...</p>
+<h2 id="anfibios-cientifico">Lista de anfibios por nombre científico</h2>
+<ul id="listaAnfibios"></ul>
+
+<h2 id="anfibios-vulgar">Lista de anfibios por nombre vulgar</h2>
+<ul id="listaAnfibiosVulgares"></ul>
 
   
 <script>
   const archivo = "https://raw.githubusercontent.com/biodiversidadinfinity/catalogo-especies/main/Reptiles%20kon%20enlases.txt";
 const archivoVulgares = "https://raw.githubusercontent.com/biodiversidadinfinity/catalogo-especies/main/reptiles-vulgares.html";
+  const archivoAnfibios = "anfibios.html";
   const lista = document.getElementById("lista");
   const listaVulgares = document.getElementById("listaVulgares");
+  const listaAnfibios = document.getElementById("listaAnfibios");
+  const listaAnfibiosVulgares = document.getElementById("listaAnfibiosVulgares");
   const estado = document.getElementById("estado");
   const busqueda = document.getElementById("busqueda");
 
   let especies = [];
 let especiesVulgares = [];
+  let anfibios = [];
   fetch(archivo)
     .then(respuesta => {
       if (!respuesta.ok) {
         throw new Error("No se pudo abrir el archivo.");
       }
-      return respuesta.text();
+      return respuesta.arrayBuffer();
     })
+    // Word guardó este archivo en windows-1252, no en UTF-8.
+    .then(datos => new TextDecoder("windows-1252").decode(datos))
     .then(texto => {
       const documento = new DOMParser().parseFromString(
         texto, "text/html"
@@ -128,11 +148,9 @@ let especiesVulgares = [];
 
     if (!cientifico) return;
 
-    // Toma solamente el nombre vulgar que precede al enlace.
-    const antesDelEnlace = enlace.previousSibling;
-    if (!antesDelEnlace || antesDelEnlace.nodeType !== Node.TEXT_NODE) return;
-
-    const vulgar = antesDelEnlace.textContent
+    // Toma el nombre vulgar que precede al enlace. Está dentro de <b>.
+    const vulgar = parrafo.textContent
+      .split(enlace.textContent)[0]
       .replace(/[()[\]]/g, "")
       .replace(/\s+/g, " ")
       .trim();
@@ -154,6 +172,40 @@ let especiesVulgares = [];
     .catch(error => {
       console.error(error);
     });
+
+  fetch(archivoAnfibios)
+    .then(respuesta => {
+      if (!respuesta.ok) {
+        throw new Error("No se pudo abrir la lista de anfibios.");
+      }
+      return respuesta.text();
+    })
+    .then(texto => {
+      const documento = new DOMParser().parseFromString(texto, "text/html");
+
+      documento.querySelectorAll("p").forEach(parrafo => {
+        const enlace = parrafo.querySelector("a[href]");
+        if (!enlace) return;
+
+        const cientifico = enlace.textContent.trim();
+        const vulgar = parrafo.textContent
+          .replace("(" + cientifico + ")", "")
+          .trim();
+
+        anfibios.push({
+          cientifico,
+          // Algunas especies no tienen nombre vulgar.
+          vulgar: vulgar === cientifico ? "" : vulgar,
+          url: enlace.href
+        });
+      });
+
+      mostrarAnfibios();
+    })
+    .catch(error => {
+      console.error(error);
+    });
+
   function crearEnlace(especie, texto) {
     const enlace = document.createElement("a");
     enlace.href = especie.url;
@@ -172,7 +224,6 @@ let especiesVulgares = [];
     );
 
     lista.replaceChildren();
-    listaVulgares.replaceChildren();
 
     [...resultados]
       .sort((a, b) =>
@@ -190,8 +241,7 @@ let especiesVulgares = [];
 
  
 
-    estado.textContent =
-      "Especies encontradas: " + resultados.length;
+    mostrarTotal();
   }
 function mostrarVulgares() {
   const termino = busqueda.value.toLowerCase().trim();
@@ -217,8 +267,55 @@ function mostrarVulgares() {
       listaVulgares.appendChild(item);
     });
 }
+
+  function buscarAnfibios() {
+    const termino = busqueda.value.toLowerCase().trim();
+
+    return anfibios.filter(especie =>
+      especie.cientifico.toLowerCase().includes(termino) ||
+      especie.vulgar.toLowerCase().includes(termino)
+    );
+  }
+
+  function agregarAnfibio(destino, especie) {
+    const item = document.createElement("li");
+    const enlace = crearEnlace(especie, especie.cientifico);
+
+    if (especie.vulgar) {
+      item.append(especie.vulgar + " (", enlace, ")");
+    } else {
+      item.append(enlace);
+    }
+    destino.appendChild(item);
+  }
+
+  function mostrarAnfibios() {
+    const resultados = buscarAnfibios();
+
+    listaAnfibios.replaceChildren();
+    listaAnfibiosVulgares.replaceChildren();
+
+    [...resultados]
+      .sort((a, b) => a.cientifico.localeCompare(b.cientifico))
+      .forEach(especie => agregarAnfibio(listaAnfibios, especie));
+
+    resultados
+      .filter(especie => especie.vulgar)
+      .sort((a, b) => a.vulgar.localeCompare(b.vulgar))
+      .forEach(especie => agregarAnfibio(listaAnfibiosVulgares, especie));
+
+    mostrarTotal();
+  }
+
+  function mostrarTotal() {
+    estado.textContent =
+      "Especies encontradas: " + lista.children.length + " reptiles y " +
+      listaAnfibios.children.length + " anfibios";
+  }
+
   busqueda.addEventListener("input", mostrarEspecies);
   busqueda.addEventListener("input", mostrarVulgares);
+  busqueda.addEventListener("input", mostrarAnfibios);
 </script>
 
 </body>
