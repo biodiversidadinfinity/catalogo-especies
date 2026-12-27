@@ -90,7 +90,9 @@ let especiesVulgares = [];
 
       enlaces.forEach(enlace => {
         const cientifico = enlace.textContent
-          .trim().replace(/\s+/g, " ");
+          .trim().replace(/\s+/g, " ")
+          // A veces el paréntesis de cierre quedó dentro del enlace.
+          .replace(/^([^(]*)\)$/, "$1");
         const url = enlace.href;
         const parrafo = enlace.closest("p");
 
@@ -150,7 +152,7 @@ let especiesVulgares = [];
 
     // Toma el nombre vulgar que precede al enlace. Está dentro de <b>.
     const vulgar = parrafo.textContent
-      .split(enlace.textContent)[0]
+      .slice(0, parrafo.textContent.lastIndexOf(enlace.textContent))
       .replace(/[()[\]]/g, "")
       .replace(/\s+/g, " ")
       .trim();
