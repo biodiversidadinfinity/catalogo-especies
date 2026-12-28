@@ -169,7 +169,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
 
   function fichaPrehistorica(e) {
     return `<li class="pre"><div><h3><i>${escapar(e.genero)}</i></h3><div class="g ${e.grupo}">${esPrehistorico() ? "" : "Prehistórico · "}${tipos[e.grupo]} · ${escapar(e.familia)}</div></div>
-      <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(e.genero)} en el blog">Ver en el blog</a></li>`;
+      <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ficha completa de ${escapar(e.genero)}">Ver ficha completa</a></li>`;
   }
 
   function ficha(e) {
@@ -180,7 +180,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       : `<h3>${escapar(e.vulgar)}</h3><i>${escapar(e.cientifico)}</i>`;
     return `<li><div>${titulo}<div class="g ${e.grupo}">${grupos[e.grupo]} · ${escapar(e.familia)}</div></div>
       <div class="lugar">${e.oceanos ? `<p><b>Océanos:</b> ${escapar(e.oceanos)}</p>` : ""}${e.vive.map(lugar).join("")}${e.ecorregiones.length ? `<p><b>Ecorregión:</b> ${escapar(e.ecorregiones.join(", "))}</p>` : ""}</div>
-      <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(nombre(e))} en el blog">Ver en el blog</a></li>`;
+      <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ficha completa de ${escapar(nombre(e))}">Ver ficha completa</a></li>`;
   }
 
   function opciones(tipo, todas, cuenta, orden) {
