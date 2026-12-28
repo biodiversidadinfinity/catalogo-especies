@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo de Biodiversidad</title>
-<meta name="claude:search" content="Catálogo de reptiles, anfibios, aves, mamíferos, peces, invertebrados y plantas con más de 11.000 especies, y una sección aparte de animales prehistóricos por género, familia y tipo de vertebrado. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre o familia y filtrar por grupo, familia, continente, país y ecorregión. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
+<meta name="claude:search" content="Catálogo de reptiles, anfibios, aves, mamíferos, peces, invertebrados y plantas con más de 11.000 especies, y una sección aparte de prehistóricos por género, familia y grupo. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre o familia y filtrar por grupo, familia, continente, país y ecorregión. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:ital,wght@1,500&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -54,7 +54,7 @@ i{font-family:Alegreya,Georgia,serif;font-weight:500;font-size:19px}
 h3 i{font-size:23px}
 .g{font-size:15px;font-weight:700}
 .Reptiles{color:var(--rep)}.Anfibios{color:var(--anf)}.Aves{color:var(--ave)}.Mamíferos{color:var(--mam)}
-.Peces{color:var(--pez)}.Invertebrados{color:var(--inv)}.Plantas{color:var(--pla)}.Sinápsidos{color:var(--sin)}
+.Peces{color:var(--pez)}.Invertebrados{color:var(--inv)}.Plantas{color:var(--pla)}.Sinápsidos{color:var(--sin)}.Primeros{color:var(--anf)}
 li.pre{grid-template-columns:minmax(0,1fr) auto}
 .lugar p{margin:0}
 summary{cursor:pointer;color:var(--strong);font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
@@ -89,7 +89,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       <input id="busqueda" type="search" placeholder="Nombre vulgar, científico o familia" autocomplete="off"></div>
   </div>
   <div class="fila">
-    <fieldset><legend id="titulo-grupos">Grupo</legend><div class="ops" id="grupos"></div></fieldset>
+    <fieldset><legend>Grupo</legend><div class="ops" id="grupos"></div></fieldset>
     <fieldset class="actual"><legend>Continente donde vive</legend><div class="ops" id="continentes"></div></fieldset>
     <div class="pais"><label for="familia">Familia</label><select id="familia"></select></div>
     <div class="pais actual"><label for="pais">País</label><select id="pais"></select></div>
@@ -108,19 +108,19 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
 {
   // especies.json tiene una entrada por especie. "vive" se tomó de cada publicación: continente, y países dentro de él.
   // "ecorregiones" reduce el hábitat y la ecorregión de cada publicación a las categorías simples de abajo.
-  // prehistoricos.json es una lista aparte, solo con género, familia y tipo de vertebrado. Se baja recién al abrir esa sección.
+  // prehistoricos.json es una lista aparte, solo con género, familia y grupo. Se baja recién al abrir esa sección.
   let especies = [];
   let prehistoricos = null;
   let seccion = "actuales";
 
-  const secciones = [["actuales", "Especies actuales"], ["prehistoricos", "Animales prehistóricos"]];
+  const secciones = [["actuales", "Especies actuales"], ["prehistoricos", "Prehistóricos"]];
   const vistas = {
     actuales: [["vulgar", "Nombre vulgar"], ["cientifico", "Nombre científico"], ["vive", "Dónde vive"]],
-    prehistoricos: [["genero", "Género"], ["familia", "Familia"], ["tipo", "Tipo de vertebrado"]]
+    prehistoricos: [["genero", "Género"], ["familia", "Familia"], ["tipo", "Grupo"]]
   };
   const continentes = ["América", "Europa", "África", "Asia", "Oceanía", "Antártida"];
   const grupos = { Reptiles: "Reptil", Anfibios: "Anfibio", Aves: "Ave", Mamíferos: "Mamífero", Peces: "Pez", Invertebrados: "Invertebrado", Plantas: "Planta" };
-  const tipos = { Peces: "Pez", Anfibios: "Anfibio", Reptiles: "Reptil", Aves: "Ave", Sinápsidos: "Sinápsido", Mamíferos: "Mamífero" };
+  const tipos = { "Primeros organismos": "Primeros organismos", Invertebrados: "Invertebrado", Peces: "Pez", Anfibios: "Anfibio", Reptiles: "Reptil", Aves: "Ave", Sinápsidos: "Sinápsido", Mamíferos: "Mamífero", Plantas: "Planta" };
   const ecorregiones = ["Bosques", "Selvas", "Matorrales", "Sabanas", "Praderas", "Estepas", "Tundra", "Desiertos", "Montañas", "Zonas rocosas", "Ríos y humedales", "Mar y costas"];
   const inicial = { grupo: "", familia: "", continente: "", pais: "", ecorregion: "", texto: "" };
   let vista = "vulgar";
@@ -229,7 +229,6 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     $("secciones").innerHTML = secciones.map(([v, t]) => boton("seccion", v, t, v === seccion)).join("");
     $("vistas").innerHTML = vistas[seccion].map(([v, t]) => boton("vista", v, t, v === vista)).join("");
     document.querySelectorAll(".actual").forEach(n => { n.hidden = prehistorico; });
-    $("titulo-grupos").textContent = prehistorico ? "Tipo de vertebrado" : "Grupo";
     $("busqueda").placeholder = prehistorico ? "Género o familia" : "Nombre vulgar, científico o familia";
     const porGrupo = contar({ grupo: "" }, e => [e.grupo]);
     $("grupos").innerHTML = ["", ...Object.keys(prehistorico ? tipos : grupos)]
@@ -268,7 +267,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     });
     $("indice").innerHTML = saltos.size < 2 ? "" :
       [...saltos].map(([t, i]) => `<button type="button" data-ir="s${i}">${t}</button>`).join("");
-    const cosa = prehistorico ? ["animal prehistórico", "animales prehistóricos"] : ["especie", "especies"];
+    const cosa = prehistorico ? ["prehistórico", "prehistóricos"] : ["especie", "especies"];
     $("estado").textContent = `${numero(elegidas.length)} ${cosa[elegidas.length === 1 ? 0 : 1]}`;
     $("limpiar").hidden = !Object.values(filtro).some(Boolean);
   }
