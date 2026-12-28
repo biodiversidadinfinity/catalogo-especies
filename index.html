@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo de Biodiversidad</title>
-<meta name="claude:search" content="Catálogo de reptiles, anfibios, aves y mamíferos con más de 9.000 especies. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre o familia y filtrar por grupo, familia, continente, país y ecorregión. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
+<meta name="claude:search" content="Catálogo de reptiles, anfibios, aves, mamíferos, peces, invertebrados y plantas con más de 11.000 especies, y una sección aparte de prehistóricos por género, familia y grupo. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre o familia y filtrar por grupo, familia, continente, país y ecorregión. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:ital,wght@1,500&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -12,7 +12,8 @@
   --line:light-dark(#d5ddd3,#2c3d32);--panel:light-dark(#e6efd9,#18281d);--field:light-dark(#ffffff,#0f1a13);
   --deep:#1c4a2d;--strong:light-dark(#1c4a2d,#b9dc8c);--onstrong:light-dark(#ffffff,#10200f);
   --rep:light-dark(#8a4b00,#f0b45c);--anf:light-dark(#00657a,#6fcbe0);
-  --ave:light-dark(#2a4fa0,#a9c0ff);--mam:light-dark(#8a2c5c,#f2a6cb)}
+  --ave:light-dark(#2a4fa0,#a9c0ff);--mam:light-dark(#8a2c5c,#f2a6cb);
+  --pez:light-dark(#0a6457,#6fd6bf);--inv:light-dark(#6f3594,#d5a6f0);--pla:light-dark(#3c6612,#b4d878);--sin:light-dark(#665200,#dccb6a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -53,13 +54,15 @@ i{font-family:Alegreya,Georgia,serif;font-weight:500;font-size:19px}
 h3 i{font-size:23px}
 .g{font-size:15px;font-weight:700}
 .Reptiles{color:var(--rep)}.Anfibios{color:var(--anf)}.Aves{color:var(--ave)}.Mamíferos{color:var(--mam)}
+.Peces{color:var(--pez)}.Invertebrados{color:var(--inv)}.Plantas{color:var(--pla)}.Sinápsidos{color:var(--sin)}.Primeros{color:var(--anf)}
+li.pre{grid-template-columns:minmax(0,1fr) auto}
 .lugar p{margin:0}
 summary{cursor:pointer;color:var(--strong);font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
 #indice{gap:6px;margin-top:8px}#indice button{padding:6px 10px;min-width:44px}
 #subir{position:fixed;right:max(16px,2vw);bottom:16px;background:var(--strong);border-color:var(--bg);color:var(--onstrong);font-weight:700}
 .nada{padding:32px 0;font-size:19px}
-@media(max-width:720px){li{grid-template-columns:minmax(0,1fr)}.pais{flex:1 1 100%}}
+@media(max-width:720px){li:not(.pre){grid-template-columns:minmax(0,1fr)}.pais{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -72,27 +75,30 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     </g></pattern></defs><rect width="100%" height="100%" fill="url(#escamas)"/></svg>
   <div class="in">
     <h1>Catálogo de Biodiversidad</h1>
-    <p>Reptiles, anfibios, aves y mamíferos publicados en mis blogs.</p>
+    <p>Animales, plantas y vida prehistórica publicados en mis blogs.</p>
   </div>
 </header>
 
 <section id="filtros" class="band" aria-label="Buscar y filtrar"><div class="in">
   <div class="fila">
+    <fieldset><legend>Sección</legend><div class="ops" id="secciones"></div></fieldset>
+  </div>
+  <div class="fila">
     <fieldset><legend>Ver por</legend><div class="ops" id="vistas"></div></fieldset>
-    <div class="busca"><label for="busqueda">Buscar un animal</label>
+    <div class="busca"><label for="busqueda">Buscar</label>
       <input id="busqueda" type="search" placeholder="Nombre vulgar, científico o familia" autocomplete="off"></div>
   </div>
   <div class="fila">
     <fieldset><legend>Grupo</legend><div class="ops" id="grupos"></div></fieldset>
-    <fieldset><legend>Continente donde vive</legend><div class="ops" id="continentes"></div></fieldset>
+    <fieldset class="actual"><legend>Continente donde vive</legend><div class="ops" id="continentes"></div></fieldset>
     <div class="pais"><label for="familia">Familia</label><select id="familia"></select></div>
-    <div class="pais"><label for="pais">País</label><select id="pais"></select></div>
-    <div class="pais"><label for="ecorregion">Ecorregión</label><select id="ecorregion"></select></div>
+    <div class="pais actual"><label for="pais">País</label><select id="pais"></select></div>
+    <div class="pais actual"><label for="ecorregion">Ecorregión</label><select id="ecorregion"></select></div>
   </div>
 </div></section>
 
 <main class="band"><div class="in">
-  <div class="cuenta"><p id="estado" role="status">Cargando animales…</p><button id="limpiar" type="button" hidden>Quitar filtros</button></div>
+  <div class="cuenta"><p id="estado" role="status">Cargando especies…</p><button id="limpiar" type="button" hidden>Quitar filtros</button></div>
   <nav id="indice" class="ops" aria-label="Ir a"></nav>
   <div id="lista"></div>
   <button id="subir" type="button" hidden>Volver arriba</button>
@@ -102,11 +108,19 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
 {
   // especies.json tiene una entrada por especie. "vive" se tomó de cada publicación: continente, y países dentro de él.
   // "ecorregiones" reduce el hábitat y la ecorregión de cada publicación a las categorías simples de abajo.
+  // prehistoricos.json es una lista aparte, solo con género, familia y grupo. Se baja recién al abrir esa sección.
   let especies = [];
+  let prehistoricos = null;
+  let seccion = "actuales";
 
-  const vistas = [["vulgar", "Nombre vulgar"], ["cientifico", "Nombre científico"], ["vive", "Dónde vive"]];
+  const secciones = [["actuales", "Especies actuales"], ["prehistoricos", "Prehistóricos"]];
+  const vistas = {
+    actuales: [["vulgar", "Nombre vulgar"], ["cientifico", "Nombre científico"], ["vive", "Dónde vive"]],
+    prehistoricos: [["genero", "Género"], ["familia", "Familia"], ["tipo", "Grupo"]]
+  };
   const continentes = ["América", "Europa", "África", "Asia", "Oceanía", "Antártida"];
-  const grupos = { Reptiles: "Reptil", Anfibios: "Anfibio", Aves: "Ave", Mamíferos: "Mamífero" };
+  const grupos = { Reptiles: "Reptil", Anfibios: "Anfibio", Aves: "Ave", Mamíferos: "Mamífero", Peces: "Pez", Invertebrados: "Invertebrado", Plantas: "Planta" };
+  const tipos = { "Primeros organismos": "Primeros organismos", Invertebrados: "Invertebrado", Peces: "Pez", Anfibios: "Anfibio", Reptiles: "Reptil", Aves: "Ave", Sinápsidos: "Sinápsido", Mamíferos: "Mamífero", Plantas: "Planta" };
   const ecorregiones = ["Bosques", "Selvas", "Matorrales", "Sabanas", "Praderas", "Estepas", "Tundra", "Desiertos", "Montañas", "Zonas rocosas", "Ríos y humedales", "Mar y costas"];
   const inicial = { grupo: "", familia: "", continente: "", pais: "", ecorregion: "", texto: "" };
   let vista = "vulgar";
@@ -117,22 +131,24 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   const escapar = t => t.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const comparar = new Intl.Collator("es").compare;
   const numero = n => n.toLocaleString("es-AR");
-  const SIN_VULGAR = "Sin nombre vulgar";
-  const nombre = e => vista === "cientifico" ? e.cientifico : e.vulgar || e.cientifico;
+  const SIN_VULGAR = "Sin nombre vulgar", SIN_FAMILIA = "Incierta";
+  const esPrehistorico = () => seccion === "prehistoricos";
+  const nombre = e => esPrehistorico() ? e.genero : vista === "cientifico" ? e.cientifico : e.vulgar || e.cientifico;
 
   // El país se busca dentro del continente elegido, no por separado.
   const coincide = (e, f) =>
     (!f.grupo || e.grupo === f.grupo) &&
     (!f.familia || e.familia === f.familia) &&
     (!f.ecorregion || e.ecorregiones.includes(f.ecorregion)) &&
-    e.vive.some(v => (!f.continente || v.continente === f.continente) && (!f.pais || v.paises.includes(f.pais))) &&
+    // Las especies de mar abierto no tienen continente: solo se descartan si se filtra por lugar.
+    (!f.continente && !f.pais || e.vive.some(v => (!f.continente || v.continente === f.continente) && (!f.pais || v.paises.includes(f.pais)))) &&
     e.busca.includes(f.texto);
 
   // Cuenta de una sola pasada cuántos animales quedarían con cada valor de un filtro, sin tocar los demás.
   function contar(cambio, valores) {
     const f = { ...filtro, ...cambio }, cuenta = new Map();
     let total = 0;
-    especies.forEach(e => {
+    (esPrehistorico() ? prehistoricos : especies).forEach(e => {
       if (!coincide(e, f)) return;
       total++;
       new Set(valores(e)).forEach(v => cuenta.set(v, (cuenta.get(v) || 0) + 1));
@@ -150,7 +166,13 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       (corta ? `<details><summary>y ${p.length - 6} países más</summary>${escapar(p.slice(6).join(", "))}</details>` : "");
   }
 
+  function fichaPrehistorica(e) {
+    return `<li class="pre"><div><h3><i>${escapar(e.genero)}</i></h3><div class="g ${e.grupo}">${tipos[e.grupo]} · ${escapar(e.familia)}</div></div>
+      <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(e.genero)} en el blog">Ver en el blog</a></li>`;
+  }
+
   function ficha(e) {
+    if (esPrehistorico()) return fichaPrehistorica(e);
     // Por nombre científico se muestra solo ese nombre.
     const titulo = vista === "cientifico" || !e.vulgar
       ? `<h3><i>${escapar(e.cientifico)}</i></h3>`
@@ -169,7 +191,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     $(tipo).value = filtro[tipo];
   }
 
-  // Son miles de animales: la lista se arma en tandas y cada tanda se dibuja recién cuando está por verse.
+  // Son miles de especies: la lista se arma en tandas y cada tanda se dibuja recién cuando está por verse.
   const TANDA = 40;
   let tandas = [];
   const dibujar = ul => {
@@ -179,36 +201,52 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   };
   const vigia = new IntersectionObserver(vistos => vistos.forEach(v => v.isIntersecting && dibujar(v.target)), { rootMargin: "900px" });
 
-  function mostrar() {
-    const elegidas = especies.filter(e => coincide(e, filtro)).sort((a, b) => comparar(nombre(a), nombre(b)));
-
-    $("vistas").innerHTML = vistas.map(([v, t]) => boton("vista", v, t, v === vista)).join("");
-    const porGrupo = contar({ grupo: "" }, e => [e.grupo]);
-    $("grupos").innerHTML = ["", ...Object.keys(grupos)]
-      .map(v => boton("grupo", v, v || "Todos", v === filtro.grupo, porGrupo.get(v) || 0)).join("");
-    const porContinente = contar({ continente: "", pais: "" }, e => e.vive.map(v => v.continente));
-    $("continentes").innerHTML = ["", ...continentes]
-      .map(v => boton("continente", v, v || "Todos", v === filtro.continente, porContinente.get(v) || 0)).join("");
-
-    opciones("familia", "Todas las familias", contar({ familia: "" }, e => [e.familia]));
-    opciones("pais", "Todos los países", contar({ pais: "" }, e => e.vive
-      .filter(v => !filtro.continente || v.continente === filtro.continente).flatMap(v => v.paises)));
-    opciones("ecorregion", "Todas las ecorregiones", contar({ ecorregion: "" }, e => e.ecorregiones), [...ecorregiones]);
-
-    // Títulos de la lista: la inicial, o el continente cuando se ve por dónde vive.
-    const secciones = new Map();
-    const sumar = (titulo, e) => secciones.has(titulo) ? secciones.get(titulo).push(e) : secciones.set(titulo, [e]);
+  // Títulos de la lista: la inicial, el continente, la familia o el tipo, según cómo se esté viendo.
+  function agrupar(elegidas) {
+    const grupo = new Map();
+    const sumar = (titulo, e) => grupo.has(titulo) ? grupo.get(titulo).push(e) : grupo.set(titulo, [e]);
     if (vista === "vive") {
       continentes.filter(c => !filtro.continente || c === filtro.continente).forEach(c =>
         elegidas.filter(e => coincide(e, { ...filtro, continente: c })).forEach(e => sumar(c, e)));
+      elegidas.filter(e => !e.vive.length).forEach(e => sumar(e.oceanos ? "Océanos" : "Sin lugar indicado", e));
+    } else if (vista === "familia") {
+      const orden = f => f === SIN_FAMILIA ? 1 : 0;
+      [...elegidas].sort((a, b) => orden(a.familia) - orden(b.familia) || comparar(a.familia, b.familia)).forEach(e => sumar(e.familia, e));
+    } else if (vista === "tipo") {
+      Object.keys(tipos).forEach(t => elegidas.filter(e => e.grupo === t).forEach(e => sumar(t, e)));
     } else {
       const sinVulgar = e => vista === "vulgar" && !e.vulgar;
       elegidas.filter(e => !sinVulgar(e)).forEach(e => sumar(simple(nombre(e))[0].toUpperCase(), e));
       elegidas.filter(sinVulgar).forEach(e => sumar(SIN_VULGAR, e));
     }
+    return grupo;
+  }
+
+  function mostrar() {
+    const prehistorico = esPrehistorico();
+    const elegidas = (prehistorico ? prehistoricos : especies).filter(e => coincide(e, filtro)).sort((a, b) => comparar(nombre(a), nombre(b)));
+
+    $("secciones").innerHTML = secciones.map(([v, t]) => boton("seccion", v, t, v === seccion)).join("");
+    $("vistas").innerHTML = vistas[seccion].map(([v, t]) => boton("vista", v, t, v === vista)).join("");
+    document.querySelectorAll(".actual").forEach(n => { n.hidden = prehistorico; });
+    $("busqueda").placeholder = prehistorico ? "Género o familia" : "Nombre vulgar, científico o familia";
+    const porGrupo = contar({ grupo: "" }, e => [e.grupo]);
+    $("grupos").innerHTML = ["", ...Object.keys(prehistorico ? tipos : grupos)]
+      .map(v => boton("grupo", v, v || "Todos", v === filtro.grupo, porGrupo.get(v) || 0)).join("");
+    opciones("familia", "Todas las familias", contar({ familia: "" }, e => [e.familia]));
+    if (!prehistorico) {
+      const porContinente = contar({ continente: "", pais: "" }, e => e.vive.map(v => v.continente));
+      $("continentes").innerHTML = ["", ...continentes]
+        .map(v => boton("continente", v, v || "Todos", v === filtro.continente, porContinente.get(v) || 0)).join("");
+      opciones("pais", "Todos los países", contar({ pais: "" }, e => e.vive
+        .filter(v => !filtro.continente || v.continente === filtro.continente).flatMap(v => v.paises)));
+      opciones("ecorregion", "Todas las ecorregiones", contar({ ecorregion: "" }, e => e.ecorregiones), [...ecorregiones]);
+    }
+
+    const partes = agrupar(elegidas);
     vigia.disconnect();
     tandas = [];
-    const alto = innerWidth > 720 ? 105 : 190;
+    const alto = prehistorico ? 80 : innerWidth > 720 ? 105 : 190;
     const listas = es => {
       let html = "";
       for (let i = 0; i < es.length; i += TANDA) {
@@ -217,26 +255,59 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       }
       return html;
     };
-    $("lista").innerHTML = [...secciones].map(([t, es], i) => `<section id="s${i}"><h2>${t}</h2>${listas(es)}</section>`).join("") ||
-      `<p class="nada">No hay animales con esa combinación. Probá quitar algún filtro.</p>`;
+    $("lista").innerHTML = [...partes].map(([t, es], i) => `<section id="s${i}"><h2>${t}</h2>${listas(es)}</section>`).join("") ||
+      `<p class="nada">No hay nada con esa combinación. Probá quitar algún filtro.</p>`;
     const uls = $("lista").querySelectorAll("ul");
     uls.forEach((ul, i) => i ? vigia.observe(ul) : dibujar(ul));
-    $("indice").innerHTML = secciones.size < 2 ? "" :
-      [...secciones.keys()].map((t, i) => `<button type="button" data-ir="s${i}">${t}</button>`).join("");
-    $("estado").textContent = elegidas.length === 1 ? "1 animal" : numero(elegidas.length) + " animales";
+    // Hay cientos de familias: el índice lleva a la primera de cada letra.
+    const saltos = new Map();
+    [...partes.keys()].forEach((t, i) => {
+      const letra = vista === "familia" && t !== SIN_FAMILIA ? t[0] : t;
+      if (!saltos.has(letra)) saltos.set(letra, i);
+    });
+    $("indice").innerHTML = saltos.size < 2 ? "" :
+      [...saltos].map(([t, i]) => `<button type="button" data-ir="s${i}">${t}</button>`).join("");
+    const cosa = prehistorico ? ["prehistórico", "prehistóricos"] : ["especie", "especies"];
+    $("estado").textContent = `${numero(elegidas.length)} ${cosa[elegidas.length === 1 ? 0 : 1]}`;
     $("limpiar").hidden = !Object.values(filtro).some(Boolean);
+  }
+
+  const abrir = archivo => fetch(archivo)
+    .then(r => { if (!r.ok) throw new Error("No se pudo abrir " + archivo); return r.json(); });
+  const avisar = error => {
+    $("estado").textContent = "No se pudo cargar la lista. Probá recargar la página.";
+    console.error(error);
+  };
+
+  async function cambiarSeccion(valor) {
+    if (valor === "prehistoricos" && !prehistoricos) {
+      $("estado").textContent = "Cargando prehistóricos…";
+      prehistoricos = (await abrir("prehistoricos.json")).map(e => ({
+        ...e, grupo: e.tipo, familia: e.familia || SIN_FAMILIA, busca: simple(e.genero + " " + (e.familia || SIN_FAMILIA))
+      }));
+    }
+    seccion = valor;
+    vista = vistas[seccion][0][0];
+    filtro = { ...inicial };
+    $("busqueda").value = "";
+    mostrar();
+    document.querySelector(`[data-seccion="${valor}"]`).focus();
   }
 
   $("filtros").addEventListener("click", ev => {
     const b = ev.target.closest("button");
     if (!b) return;
     const [tipo, valor] = Object.entries(b.dataset)[0];
+    if (tipo === "seccion") {
+      if (valor !== seccion) cambiarSeccion(valor).catch(avisar);
+      return;
+    }
     if (tipo === "vista") vista = valor;
     else {
       filtro[tipo] = valor;
       if (tipo === "continente") filtro.pais = "";
       // Una familia es de un solo grupo: al cambiar de grupo puede dejar de corresponder.
-      if (tipo === "grupo" && valor && !especies.some(e => e.grupo === valor && e.familia === filtro.familia)) filtro.familia = "";
+      if (tipo === "grupo" && valor && !(esPrehistorico() ? prehistoricos : especies).some(e => e.grupo === valor && e.familia === filtro.familia)) filtro.familia = "";
     }
     mostrar();
     // Los botones se vuelven a dibujar: se devuelve el foco al que se tocó.
@@ -259,17 +330,13 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   $("subir").addEventListener("click", () => scrollTo(0, 0));
   addEventListener("scroll", () => { $("subir").hidden = scrollY < 1200; }, { passive: true });
 
-  fetch("especies.json")
-    .then(r => { if (!r.ok) throw new Error("No se pudo abrir especies.json"); return r.json(); })
+  abrir("especies.json")
     .then(datos => {
       especies = datos;
       especies.forEach(e => { e.busca = simple(e.vulgar + " " + e.cientifico + " " + e.familia); });
       mostrar();
     })
-    .catch(error => {
-      $("estado").textContent = "No se pudieron cargar los animales. Probá recargar la página.";
-      console.error(error);
-    });
+    .catch(avisar);
 }
 </script>
 </body>
