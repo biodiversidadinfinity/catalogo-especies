@@ -108,7 +108,8 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
 {
   // especies.json tiene una entrada por especie. "vive" se tomó de cada publicación: continente, y países dentro de él.
   // "ecorregiones" reduce el hábitat y la ecorregión de cada publicación a las categorías simples de abajo.
-  // prehistoricos.json es una lista aparte, solo con género, familia y grupo. Se baja recién al abrir esa sección.
+  // prehistoricos.json es una lista aparte, solo con género, familia y grupo.
+  // También se usa en las especies actuales, para mostrar los géneros prehistóricos de la familia elegida.
   let especies = [];
   let prehistoricos = null;
   let seccion = "actuales";
@@ -167,12 +168,12 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   }
 
   function fichaPrehistorica(e) {
-    return `<li class="pre"><div><h3><i>${escapar(e.genero)}</i></h3><div class="g ${e.grupo}">${tipos[e.grupo]} · ${escapar(e.familia)}</div></div>
+    return `<li class="pre"><div><h3><i>${escapar(e.genero)}</i></h3><div class="g ${e.grupo}">${esPrehistorico() ? "" : "Prehistórico · "}${tipos[e.grupo]} · ${escapar(e.familia)}</div></div>
       <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(e.genero)} en el blog">Ver en el blog</a></li>`;
   }
 
   function ficha(e) {
-    if (esPrehistorico()) return fichaPrehistorica(e);
+    if (e.genero) return fichaPrehistorica(e);
     // Por nombre científico se muestra solo ese nombre.
     const titulo = vista === "cientifico" || !e.vulgar
       ? `<h3><i>${escapar(e.cientifico)}</i></h3>`
@@ -222,6 +223,15 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     return grupo;
   }
 
+  // Géneros prehistóricos de la familia elegida, o buscada por su nombre completo, en las especies actuales.
+  // No tienen lugar ni ecorregión: si se filtra por eso, no se muestran.
+  function parientesPrehistoricos() {
+    if (esPrehistorico() || !prehistoricos || filtro.continente || filtro.pais || filtro.ecorregion) return [];
+    const porTexto = !filtro.familia;
+    return prehistoricos.filter(e => e.familia !== SIN_FAMILIA && (!filtro.grupo || e.grupo === filtro.grupo) &&
+      (porTexto ? simple(e.familia) === filtro.texto : e.familia === filtro.familia && e.busca.includes(filtro.texto)));
+  }
+
   function mostrar() {
     const prehistorico = esPrehistorico();
     const elegidas = (prehistorico ? prehistoricos : especies).filter(e => coincide(e, filtro)).sort((a, b) => comparar(nombre(a), nombre(b)));
@@ -244,14 +254,16 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     }
 
     const partes = agrupar(elegidas);
+    const parientes = parientesPrehistoricos();
+    if (parientes.length) partes.set("Prehistóricos", parientes);
     vigia.disconnect();
     tandas = [];
-    const alto = prehistorico ? 80 : innerWidth > 720 ? 105 : 190;
+    const alto = innerWidth > 720 ? 105 : 190;
     const listas = es => {
       let html = "";
       for (let i = 0; i < es.length; i += TANDA) {
         const n = tandas.push(es.slice(i, i + TANDA));
-        html += `<ul data-tanda="${n - 1}" style="min-height:${tandas[n - 1].length * alto}px"></ul>`;
+        html += `<ul data-tanda="${n - 1}" style="min-height:${tandas[n - 1].length * (es[0].genero ? 80 : alto)}px"></ul>`;
       }
       return html;
     };
@@ -267,8 +279,9 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     });
     $("indice").innerHTML = saltos.size < 2 ? "" :
       [...saltos].map(([t, i]) => `<button type="button" data-ir="s${i}">${t}</button>`).join("");
-    const cosa = prehistorico ? ["prehistórico", "prehistóricos"] : ["especie", "especies"];
-    $("estado").textContent = `${numero(elegidas.length)} ${cosa[elegidas.length === 1 ? 0 : 1]}`;
+    const cantidad = (n, uno, varios) => `${numero(n)} ${n === 1 ? uno : varios}`;
+    $("estado").textContent = prehistorico ? cantidad(elegidas.length, "prehistórico", "prehistóricos")
+      : cantidad(elegidas.length, "especie", "especies") + (parientes.length ? ` y ${cantidad(parientes.length, "prehistórico", "prehistóricos")}` : "");
     $("limpiar").hidden = !Object.values(filtro).some(Boolean);
   }
 
@@ -279,12 +292,19 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     console.error(error);
   };
 
+  let bajada;
+  const cargarPrehistoricos = () => bajada ??= abrir("prehistoricos.json")
+    .then(datos => {
+      prehistoricos = datos.map(e => ({
+        ...e, grupo: e.tipo, familia: e.familia || SIN_FAMILIA, busca: simple(e.genero + " " + (e.familia || SIN_FAMILIA))
+      }));
+    })
+    .catch(error => { bajada = null; throw error; });
+
   async function cambiarSeccion(valor) {
     if (valor === "prehistoricos" && !prehistoricos) {
       $("estado").textContent = "Cargando prehistóricos…";
-      prehistoricos = (await abrir("prehistoricos.json")).map(e => ({
-        ...e, grupo: e.tipo, familia: e.familia || SIN_FAMILIA, busca: simple(e.genero + " " + (e.familia || SIN_FAMILIA))
-      }));
+      await cargarPrehistoricos();
     }
     seccion = valor;
     vista = vistas[seccion][0][0];
@@ -335,6 +355,8 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       especies = datos;
       especies.forEach(e => { e.busca = simple(e.vulgar + " " + e.cientifico + " " + e.familia); });
       mostrar();
+      // Se bajan después, para no demorar la lista principal. Si fallan, las especies actuales se ven igual.
+      return cargarPrehistoricos().then(() => { if (parientesPrehistoricos().length) mostrar(); }, console.error);
     })
     .catch(avisar);
 }
