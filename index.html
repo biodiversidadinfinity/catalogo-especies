@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo de Biodiversidad</title>
-<meta name="claude:search" content="Catálogo de reptiles y anfibios con 961 especies. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre o familia y filtrar por grupo, familia, continente, país y ecorregión. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
+<meta name="claude:search" content="Catálogo de reptiles, anfibios, aves y mamíferos con más de 9.000 especies. Se puede ver por nombre vulgar, por nombre científico o por dónde vive cada animal, buscar por nombre o familia y filtrar por grupo, familia, continente, país y ecorregión. Cada especie enlaza a su publicación en el blog. Encabezado verde con dibujo de escamas.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Alegreya:ital,wght@1,500&display=swap">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#17231b,#e9f0e6);--soft:light-dark(#52605a,#a9b8ac);
   --line:light-dark(#d5ddd3,#2c3d32);--panel:light-dark(#e6efd9,#18281d);--field:light-dark(#ffffff,#0f1a13);
   --deep:#1c4a2d;--strong:light-dark(#1c4a2d,#b9dc8c);--onstrong:light-dark(#ffffff,#10200f);
-  --rep:light-dark(#8a4b00,#f0b45c);--anf:light-dark(#00657a,#6fcbe0)}
+  --rep:light-dark(#8a4b00,#f0b45c);--anf:light-dark(#00657a,#6fcbe0);
+  --ave:light-dark(#2a4fa0,#a9c0ff);--mam:light-dark(#8a2c5c,#f2a6cb)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -51,7 +52,7 @@ h3{margin:0;font-size:21px;line-height:1.2;font-weight:700}
 i{font-family:Alegreya,Georgia,serif;font-weight:500;font-size:19px}
 h3 i{font-size:23px}
 .g{font-size:15px;font-weight:700}
-.Reptiles{color:var(--rep)}.Anfibios{color:var(--anf)}
+.Reptiles{color:var(--rep)}.Anfibios{color:var(--anf)}.Aves{color:var(--ave)}.Mamíferos{color:var(--mam)}
 .lugar p{margin:0}
 summary{cursor:pointer;color:var(--strong);font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
@@ -71,7 +72,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     </g></pattern></defs><rect width="100%" height="100%" fill="url(#escamas)"/></svg>
   <div class="in">
     <h1>Catálogo de Biodiversidad</h1>
-    <p>Reptiles y anfibios publicados en mis blogs.</p>
+    <p>Reptiles, anfibios, aves y mamíferos publicados en mis blogs.</p>
   </div>
 </header>
 
@@ -104,8 +105,9 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   let especies = [];
 
   const vistas = [["vulgar", "Nombre vulgar"], ["cientifico", "Nombre científico"], ["vive", "Dónde vive"]];
-  const continentes = ["América", "Europa", "África", "Asia", "Oceanía"];
-  const ecorregiones = ["Bosques", "Selvas", "Matorrales", "Sabanas", "Praderas", "Estepas", "Desiertos", "Montañas", "Zonas rocosas", "Ríos y humedales", "Mar y costas"];
+  const continentes = ["América", "Europa", "África", "Asia", "Oceanía", "Antártida"];
+  const grupos = { Reptiles: "Reptil", Anfibios: "Anfibio", Aves: "Ave", Mamíferos: "Mamífero" };
+  const ecorregiones = ["Bosques", "Selvas", "Matorrales", "Sabanas", "Praderas", "Estepas", "Tundra", "Desiertos", "Montañas", "Zonas rocosas", "Ríos y humedales", "Mar y costas"];
   const inicial = { grupo: "", familia: "", continente: "", pais: "", ecorregion: "", texto: "" };
   let vista = "vulgar";
   let filtro = { ...inicial };
@@ -113,7 +115,8 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   const $ = id => document.getElementById(id);
   const simple = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const escapar = t => t.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-  const comparar = (a, b) => a.localeCompare(b, "es");
+  const comparar = new Intl.Collator("es").compare;
+  const numero = n => n.toLocaleString("es-AR");
   const SIN_VULGAR = "Sin nombre vulgar";
   const nombre = e => vista === "cientifico" ? e.cientifico : e.vulgar || e.cientifico;
 
@@ -123,11 +126,22 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     (!f.familia || e.familia === f.familia) &&
     (!f.ecorregion || e.ecorregiones.includes(f.ecorregion)) &&
     e.vive.some(v => (!f.continente || v.continente === f.continente) && (!f.pais || v.paises.includes(f.pais))) &&
-    simple(e.vulgar + " " + e.cientifico + " " + e.familia).includes(simple(f.texto));
-  const cuantos = cambio => especies.filter(e => coincide(e, { ...filtro, ...cambio })).length;
+    e.busca.includes(f.texto);
+
+  // Cuenta de una sola pasada cuántos animales quedarían con cada valor de un filtro, sin tocar los demás.
+  function contar(cambio, valores) {
+    const f = { ...filtro, ...cambio }, cuenta = new Map();
+    let total = 0;
+    especies.forEach(e => {
+      if (!coincide(e, f)) return;
+      total++;
+      new Set(valores(e)).forEach(v => cuenta.set(v, (cuenta.get(v) || 0) + 1));
+    });
+    return cuenta.set("", total);
+  }
 
   const boton = (tipo, valor, texto, activo, cantidad) =>
-    `<button type="button" data-${tipo}="${escapar(valor)}" aria-pressed="${activo}">${escapar(texto)}${cantidad === undefined ? "" : ` <small>${cantidad}</small>`}</button>`;
+    `<button type="button" data-${tipo}="${escapar(valor)}" aria-pressed="${activo}">${escapar(texto)}${cantidad === undefined ? "" : ` <small>${numero(cantidad)}</small>`}</button>`;
 
   function lugar(v) {
     const p = v.paises, corta = p.length > 8;
@@ -141,36 +155,49 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     const titulo = vista === "cientifico" || !e.vulgar
       ? `<h3><i>${escapar(e.cientifico)}</i></h3>`
       : `<h3>${escapar(e.vulgar)}</h3><i>${escapar(e.cientifico)}</i>`;
-    return `<li><div>${titulo}<div class="g ${e.grupo}">${e.grupo === "Reptiles" ? "Reptil" : "Anfibio"} · ${escapar(e.familia)}</div></div>
+    return `<li><div>${titulo}<div class="g ${e.grupo}">${grupos[e.grupo]} · ${escapar(e.familia)}</div></div>
       <div class="lugar">${e.oceanos ? `<p><b>Océanos:</b> ${escapar(e.oceanos)}</p>` : ""}${e.vive.map(lugar).join("")}${e.ecorregiones.length ? `<p><b>Ecorregión:</b> ${escapar(e.ecorregiones.join(", "))}</p>` : ""}</div>
       <a href="${escapar(e.url)}" target="_blank" rel="noopener noreferrer" aria-label="Ver ${escapar(nombre(e))} en el blog">Ver en el blog</a></li>`;
   }
 
-  function opciones(tipo, todas, valores) {
+  function opciones(tipo, todas, cuenta, orden) {
+    const valores = orden || [...cuenta.keys()].filter(Boolean).sort(comparar);
+    if (filtro[tipo] && !valores.includes(filtro[tipo])) valores.unshift(filtro[tipo]);
     $(tipo).innerHTML = `<option value="">${todas}</option>` + valores
-      .map(v => [v, cuantos({ [tipo]: v })]).filter(([v, n]) => n || v === filtro[tipo])
-      .map(([v, n]) => `<option value="${escapar(v)}">${escapar(v)} (${n})</option>`).join("");
+      .filter(v => cuenta.get(v) || v === filtro[tipo])
+      .map(v => `<option value="${escapar(v)}">${escapar(v)} (${numero(cuenta.get(v) || 0)})</option>`).join("");
     $(tipo).value = filtro[tipo];
   }
+
+  // Son miles de animales: la lista se arma en tandas y cada tanda se dibuja recién cuando está por verse.
+  const TANDA = 40;
+  let tandas = [];
+  const dibujar = ul => {
+    vigia.unobserve(ul);
+    ul.innerHTML = tandas[ul.dataset.tanda].map(ficha).join("");
+    ul.style.minHeight = "";
+  };
+  const vigia = new IntersectionObserver(vistos => vistos.forEach(v => v.isIntersecting && dibujar(v.target)), { rootMargin: "900px" });
 
   function mostrar() {
     const elegidas = especies.filter(e => coincide(e, filtro)).sort((a, b) => comparar(nombre(a), nombre(b)));
 
     $("vistas").innerHTML = vistas.map(([v, t]) => boton("vista", v, t, v === vista)).join("");
-    $("grupos").innerHTML = [["", "Todos"], ["Reptiles", "Reptiles"], ["Anfibios", "Anfibios"]]
-      .map(([v, t]) => boton("grupo", v, t, v === filtro.grupo, cuantos({ grupo: v }))).join("");
-    $("continentes").innerHTML = [["", "Todos"], ...continentes.map(c => [c, c])]
-      .map(([v, t]) => boton("continente", v, t, v === filtro.continente, cuantos({ continente: v, pais: "" }))).join("");
+    const porGrupo = contar({ grupo: "" }, e => [e.grupo]);
+    $("grupos").innerHTML = ["", ...Object.keys(grupos)]
+      .map(v => boton("grupo", v, v || "Todos", v === filtro.grupo, porGrupo.get(v) || 0)).join("");
+    const porContinente = contar({ continente: "", pais: "" }, e => e.vive.map(v => v.continente));
+    $("continentes").innerHTML = ["", ...continentes]
+      .map(v => boton("continente", v, v || "Todos", v === filtro.continente, porContinente.get(v) || 0)).join("");
 
-    const paises = [...new Set(especies.flatMap(e => e.vive)
-      .filter(v => !filtro.continente || v.continente === filtro.continente).flatMap(v => v.paises))].sort(comparar);
-    opciones("familia", "Todas las familias", [...new Set(especies.map(e => e.familia))].sort(comparar));
-    opciones("pais", "Todos los países", paises);
-    opciones("ecorregion", "Todas las ecorregiones", ecorregiones);
+    opciones("familia", "Todas las familias", contar({ familia: "" }, e => [e.familia]));
+    opciones("pais", "Todos los países", contar({ pais: "" }, e => e.vive
+      .filter(v => !filtro.continente || v.continente === filtro.continente).flatMap(v => v.paises)));
+    opciones("ecorregion", "Todas las ecorregiones", contar({ ecorregion: "" }, e => e.ecorregiones), [...ecorregiones]);
 
     // Títulos de la lista: la inicial, o el continente cuando se ve por dónde vive.
     const secciones = new Map();
-    const sumar = (titulo, e) => secciones.set(titulo, [...(secciones.get(titulo) || []), e]);
+    const sumar = (titulo, e) => secciones.has(titulo) ? secciones.get(titulo).push(e) : secciones.set(titulo, [e]);
     if (vista === "vive") {
       continentes.filter(c => !filtro.continente || c === filtro.continente).forEach(c =>
         elegidas.filter(e => coincide(e, { ...filtro, continente: c })).forEach(e => sumar(c, e)));
@@ -179,11 +206,24 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       elegidas.filter(e => !sinVulgar(e)).forEach(e => sumar(simple(nombre(e))[0].toUpperCase(), e));
       elegidas.filter(sinVulgar).forEach(e => sumar(SIN_VULGAR, e));
     }
-    $("lista").innerHTML = [...secciones].map(([t, es], i) => `<section id="s${i}"><h2>${t}</h2><ul>${es.map(ficha).join("")}</ul></section>`).join("") ||
+    vigia.disconnect();
+    tandas = [];
+    const alto = innerWidth > 720 ? 105 : 190;
+    const listas = es => {
+      let html = "";
+      for (let i = 0; i < es.length; i += TANDA) {
+        const n = tandas.push(es.slice(i, i + TANDA));
+        html += `<ul data-tanda="${n - 1}" style="min-height:${tandas[n - 1].length * alto}px"></ul>`;
+      }
+      return html;
+    };
+    $("lista").innerHTML = [...secciones].map(([t, es], i) => `<section id="s${i}"><h2>${t}</h2>${listas(es)}</section>`).join("") ||
       `<p class="nada">No hay animales con esa combinación. Probá quitar algún filtro.</p>`;
+    const uls = $("lista").querySelectorAll("ul");
+    uls.forEach((ul, i) => i ? vigia.observe(ul) : dibujar(ul));
     $("indice").innerHTML = secciones.size < 2 ? "" :
       [...secciones.keys()].map((t, i) => `<button type="button" data-ir="s${i}">${t}</button>`).join("");
-    $("estado").textContent = elegidas.length === 1 ? "1 animal" : elegidas.length + " animales";
+    $("estado").textContent = elegidas.length === 1 ? "1 animal" : numero(elegidas.length) + " animales";
     $("limpiar").hidden = !Object.values(filtro).some(Boolean);
   }
 
@@ -195,7 +235,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     else {
       filtro[tipo] = valor;
       if (tipo === "continente") filtro.pais = "";
-      // Una familia es de reptiles o de anfibios: al cambiar de grupo puede dejar de corresponder.
+      // Una familia es de un solo grupo: al cambiar de grupo puede dejar de corresponder.
       if (tipo === "grupo" && valor && !especies.some(e => e.grupo === valor && e.familia === filtro.familia)) filtro.familia = "";
     }
     mostrar();
@@ -204,7 +244,12 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   });
   ["familia", "pais", "ecorregion"].forEach(tipo =>
     $(tipo).addEventListener("change", ev => { filtro[tipo] = ev.target.value; mostrar(); }));
-  $("busqueda").addEventListener("input", ev => { filtro.texto = ev.target.value; mostrar(); });
+  let espera;
+  $("busqueda").addEventListener("input", ev => {
+    filtro.texto = simple(ev.target.value);
+    clearTimeout(espera);
+    espera = setTimeout(mostrar, 150);
+  });
   $("limpiar").addEventListener("click", () => { filtro = { ...inicial }; $("busqueda").value = ""; mostrar(); $("busqueda").focus(); });
 
   $("indice").addEventListener("click", ev => {
@@ -216,7 +261,11 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
 
   fetch("especies.json")
     .then(r => { if (!r.ok) throw new Error("No se pudo abrir especies.json"); return r.json(); })
-    .then(datos => { especies = datos; mostrar(); })
+    .then(datos => {
+      especies = datos;
+      especies.forEach(e => { e.busca = simple(e.vulgar + " " + e.cientifico + " " + e.familia); });
+      mostrar();
+    })
     .catch(error => {
       $("estado").textContent = "No se pudieron cargar los animales. Probá recargar la página.";
       console.error(error);
