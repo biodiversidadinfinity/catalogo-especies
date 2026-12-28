@@ -131,7 +131,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   const escapar = t => t.replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
   const comparar = new Intl.Collator("es").compare;
   const numero = n => n.toLocaleString("es-AR");
-  const SIN_VULGAR = "Sin nombre vulgar", SIN_FAMILIA = "Sin familia indicada";
+  const SIN_VULGAR = "Sin nombre vulgar", SIN_FAMILIA = "Incierta";
   const esPrehistorico = () => seccion === "prehistoricos";
   const nombre = e => esPrehistorico() ? e.genero : vista === "cientifico" ? e.cientifico : e.vulgar || e.cientifico;
 
@@ -284,7 +284,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
     if (valor === "prehistoricos" && !prehistoricos) {
       $("estado").textContent = "Cargando prehistóricos…";
       prehistoricos = (await abrir("prehistoricos.json")).map(e => ({
-        ...e, grupo: e.tipo, familia: e.familia || SIN_FAMILIA, busca: simple(e.genero + " " + e.familia)
+        ...e, grupo: e.tipo, familia: e.familia || SIN_FAMILIA, busca: simple(e.genero + " " + (e.familia || SIN_FAMILIA))
       }));
     }
     seccion = valor;
