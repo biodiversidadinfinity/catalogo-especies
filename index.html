@@ -63,6 +63,22 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
 #indice{gap:6px;margin-top:8px}#indice button{padding:6px 10px;min-width:44px}
 #subir{position:fixed;right:max(16px,2vw);bottom:16px;background:var(--strong);border-color:var(--bg);color:var(--onstrong);font-weight:700}
 .nada{padding:32px 0;font-size:19px}
+#escribir{margin-top:18px;background:#fff;border-color:#fff;color:var(--deep);font-weight:700}
+#escribir:focus-visible{outline-color:#fff}
+dialog{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+dialog h2{margin-top:0}
+dialog p{margin:0 0 16px}
+dialog .campo{margin-top:16px}
+dialog input:not([type=radio]),textarea{width:100%}
+textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:6px;padding:8px 14px;min-height:130px;resize:vertical;display:block}
+label span{font-weight:400;color:var(--soft)}
+.tipo{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px;min-height:44px;border:1px solid var(--soft);border-radius:6px;font-weight:500;cursor:pointer}
+.tipo input{min-height:0;width:18px;height:18px;margin:0;accent-color:var(--strong)}
+.tipo:has(:checked){border-color:var(--strong);box-shadow:inset 0 0 0 1px var(--strong);font-weight:700}
+#aviso{margin:16px 0 0;font-weight:700}
+#aviso:empty{display:none}
+#enviar{background:var(--strong);border-color:var(--strong);color:var(--onstrong);font-weight:700}
 @media(max-width:720px){li:not(.pre){grid-template-columns:minmax(0,1fr)}.pais{flex:1 1 100%}}
 </style>
 </head>
@@ -77,6 +93,7 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   <div class="in">
     <h1>Bienvenidos al Catálogo de Biodiversidad</h1>
     <p>12.500 fichas de animales, plantas y vida prehistórica, para estudiantes, aficionados y profesionales de la naturaleza. Es el resultado de 15 años recorriendo distintos lugares e investigando la naturaleza. Buscá una especie o elegí un grupo y empezá a explorar.</p>
+    <button id="escribir" type="button" hidden>Comentarios, reclamos y aportes</button>
   </div>
 </header>
 
@@ -104,6 +121,25 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
   <div id="lista"></div>
   <button id="subir" type="button" hidden>Volver arriba</button>
 </div></main>
+
+<dialog id="buzon" aria-labelledby="buzon-titulo">
+  <h2 id="buzon-titulo" tabindex="-1">Comentarios, reclamos y aportes</h2>
+  <form id="mensaje-form">
+    <p>Contá qué te pareció, avisá si hay un error o sumá un dato. Tu mensaje no se publica: le llega por correo al autor del catálogo, a través del servicio Web3Forms.</p>
+    <fieldset><legend>¿Qué querés dejar?</legend><div class="ops">
+      <label class="tipo"><input type="radio" name="tipo" value="Comentario" checked>Comentario</label>
+      <label class="tipo"><input type="radio" name="tipo" value="Reclamo">Reclamo o error</label>
+      <label class="tipo"><input type="radio" name="tipo" value="Aporte">Aporte</label>
+    </div></fieldset>
+    <div class="campo"><label for="m-especie">Especie <span>(opcional)</span></label><input id="m-especie" name="especie" maxlength="150" autocomplete="off"></div>
+    <div class="campo"><label for="m-texto">Mensaje</label><textarea id="m-texto" name="mensaje" required maxlength="4000"></textarea></div>
+    <div class="campo"><label for="m-nombre">Tu nombre <span>(opcional)</span></label><input id="m-nombre" name="nombre" maxlength="100" autocomplete="name"></div>
+    <div class="campo"><label for="m-correo">Tu correo <span>(opcional, solo si querés que te respondan)</span></label><input id="m-correo" name="correo" type="email" maxlength="200" autocomplete="email"></div>
+    <input type="checkbox" name="botcheck" hidden tabindex="-1" aria-hidden="true">
+  </form>
+  <p id="aviso" role="status"></p>
+  <div class="ops campo"><button id="enviar" type="submit" form="mensaje-form">Enviar mensaje</button><button id="cerrar" type="button">Cerrar</button></div>
+</dialog>
 
 <script>
 {
@@ -360,6 +396,60 @@ a{color:var(--strong);font-weight:700;display:inline-flex;align-items:center;min
       return cargarPrehistoricos().then(() => { if (parientesPrehistoricos().length) mostrar(); }, console.error);
     })
     .catch(avisar);
+}
+
+{
+  // Los mensajes llegan por correo al autor a través de Web3Forms. La clave es pública y no muestra el correo.
+  // Sin clave, el botón no aparece.
+  const CLAVE = "";
+
+  const $ = id => document.getElementById(id);
+  const formulario = $("mensaje-form"), aviso = $("aviso"), enviar = $("enviar");
+  $("escribir").hidden = !CLAVE;
+  $("escribir").addEventListener("click", () => {
+    formulario.hidden = enviar.hidden = false;
+    aviso.textContent = "";
+    $("buzon").showModal();
+  });
+  $("cerrar").addEventListener("click", () => $("buzon").close());
+
+  formulario.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const d = Object.fromEntries(new FormData(formulario));
+    if (!d.mensaje.trim()) {
+      aviso.textContent = "Falta escribir el mensaje.";
+      $("m-texto").focus();
+      return;
+    }
+    const datos = {
+      access_key: CLAVE,
+      subject: `${d.tipo} en el Catálogo de Biodiversidad${d.especie ? ": " + d.especie : ""}`,
+      from_name: "Catálogo de Biodiversidad",
+      Tipo: d.tipo, Especie: d.especie || "No indicada", Mensaje: d.mensaje, Nombre: d.nombre || "No indicado"
+    };
+    if (d.correo) datos.email = d.correo;
+    if (d.botcheck) datos.botcheck = true;
+    enviar.disabled = true;
+    aviso.textContent = "Enviando…";
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(datos)
+      });
+      const respuesta = await r.json();
+      if (!r.ok || !respuesta.success) throw new Error(respuesta.message);
+      formulario.reset();
+      formulario.hidden = enviar.hidden = true;
+      aviso.textContent = "¡Gracias! Tu mensaje ya se envió.";
+      $("cerrar").focus();
+    } catch (error) {
+      aviso.textContent = "No se pudo enviar. Tu mensaje sigue acá: probá de nuevo en un rato.";
+      console.error(error);
+    } finally {
+      enviar.disabled = false;
+    }
+  });
 }
 </script>
 </body>
